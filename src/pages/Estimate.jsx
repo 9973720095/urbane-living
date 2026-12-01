@@ -4,7 +4,7 @@ import { DownloadOutlined, PlusOutlined, DeleteOutlined, ArrowUpOutlined, ArrowD
 import { useReactToPrint } from "react-to-print";
 import { initializeApp, getApps } from "firebase/app";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "firebase/auth";
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, serverTimestamp, runTransaction, getDoc } from "firebase/firestore";
+import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp, runTransaction, getDoc, setDoc } from "firebase/firestore";
 
 // ===== OFFICIAL FIREBASE CONFIG - SAME AS YOUR FILE =====
 const firebaseConfig = {
@@ -259,6 +259,7 @@ const EstimatePage = () => {
 
   const [savedEstimates, setSavedEstimates] = useState([]);
   const [updatedEstimates, setUpdatedEstimates] = useState([]);
+  const [deletedEstimates, setDeletedEstimates] = useState([]); // archive: who deleted what, and when
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [activeTab, setActiveTab] = useState("all");
 
@@ -382,20 +383,27 @@ const EstimatePage = () => {
     setTerms(terms.filter((_, idx) => idx !== termIdx));
   };
 
+  // newest first; records without createdAt (old saves) are still shown
+  const timeOf = (r) => (r.createdAt?.seconds ? r.createdAt.seconds * 1000 : (r.deletedAt?.seconds ? r.deletedAt.seconds * 1000 : Number(r.id) || 0));
+  const newestFirst = (a, b) => timeOf(b) - timeOf(a);
+  // each list loads on its own, so one failing list does not hide the others
+  const loadList = async (name) => {
+    try {
+      const snap = await getDocs(collection(db, name));
+      return { ok: true, rows: snap.docs.map(d => ({ firestoreId: d.id, ...d.data() })).sort(newestFirst) };
+    } catch (e) {
+      console.error(name, e);
+      return { ok: false, rows: [], error: e.message };
+    }
+  };
+
   const fetchAllEstimates = async () => {
     setLoadingData(true);
-    try {
-      const q1 = query(collection(db, "ul_estimates_original"), orderBy("createdAt", "desc"));
-      const q2 = query(collection(db, "ul_estimates_updated"), orderBy("createdAt", "desc"));
-      const [snap1, snap2] = await Promise.all([getDocs(q1), getDocs(q2)]);
-      const originals = snap1.docs.map(d => ({ firestoreId: d.id, ...d.data() }));
-      const updated = snap2.docs.map(d => ({ firestoreId: d.id, ...d.data() }));
-      setSavedEstimates(originals);
-      setUpdatedEstimates(updated);
-    } catch (e) {
-      console.error(e);
-      message.error("Firestore read failed - Check Firestore Rules: " + e.message);
-    }
+    const [orig, upd, del] = await Promise.all([loadList("ul_estimates_original"), loadList("ul_estimates_updated"), loadList("ul_estimates_deleted")]);
+    setSavedEstimates(orig.rows);
+    setUpdatedEstimates(upd.rows);
+    setDeletedEstimates(del.rows);
+    if (!orig.ok || !upd.ok) message.error("Firestore read failed - Check Firestore Rules: " + (orig.error || upd.error));
     setLoadingData(false);
   };
 
@@ -516,21 +524,71 @@ const EstimatePage = () => {
     message.success(`Loaded: ${record.estimateNo} | Click Edit to modify`);
   };
 
-  const deleteOriginal = async (record) => {
+  // Delete = move to "ul_estimates_deleted" with who deleted it, when and why, then remove it from its list.
+  // If the archive cannot be written, nothing is deleted.
+  const deleteEstimate = async (record, fromCollection, reason) => {
+    const { firestoreId, ...data } = record;
     try {
-      await deleteDoc(doc(db, "ul_estimates_original", record.firestoreId));
-      message.success("Deleted Original");
-      fetchAllEstimates();
+      await setDoc(doc(db, "ul_estimates_deleted", `${fromCollection}__${firestoreId}`), {
+        ...data,
+        fromCollection,
+        originalFirestoreId: firestoreId,
+        deletedBy: user?.email || "unknown",
+        deletedByName: user?.displayName || "",
+        deletedByUid: user?.uid || "",
+        deletedAt: serverTimestamp(),
+        deleteReason: reason || "",
+      });
+    } catch (e) {
+      message.error("Delete stopped: could not save the delete record (Firestore rules must allow ul_estimates_deleted). " + e.message);
+      return;
+    }
+    try {
+      await deleteDoc(doc(db, fromCollection, firestoreId));
+      message.success(`Deleted ${record.estimateNo || ""} (ID ${firestoreId}) by ${user?.email}. It is kept in the Deleted tab.`);
     } catch (e) { message.error(e.message); }
+    fetchAllEstimates();
   };
 
-  const deleteUpdated = async (record) => {
-    try {
-      await deleteDoc(doc(db, "ul_estimates_updated", record.firestoreId));
-      message.success("Deleted Updated version");
-      fetchAllEstimates();
-    } catch (e) { message.error(e.message); }
+  const askDelete = (record, fromCollection) => {
+    let reason = "";
+    Modal.confirm({
+      title: `Delete ${record.estimateNo || "this estimate"}${record.version ? ` V${record.version}` : ""}?`,
+      content: (
+        <div>
+          <div style={{ marginBottom: 6 }}>Client: <strong>{record.client?.name || "Unnamed"}</strong> · ID: {record.firestoreId}</div>
+          <div style={{ fontSize: 12, color: "#888", marginBottom: 6 }}>It moves to the Deleted tab with your email ({user?.email}), the time and this reason. It can be restored.</div>
+          <Input.TextArea rows={2} placeholder="Reason (required), e.g. duplicate, client cancelled" onChange={(e) => { reason = e.target.value; }} />
+        </div>
+      ),
+      okText: "Delete",
+      okButtonProps: { danger: true },
+      onOk: () => {
+        if (reason.trim().length < 3) { message.error("Please write a reason for deleting."); return Promise.reject(); }
+        return deleteEstimate(record, fromCollection, reason.trim());
+      },
+    });
   };
+
+  const deleteOriginal = (record) => askDelete(record, "ul_estimates_original");
+  const deleteUpdated = (record) => askDelete(record, "ul_estimates_updated");
+
+  const restoreDeleted = async (record) => {
+    const { firestoreId, fromCollection, originalFirestoreId, deletedBy, deletedByName, deletedByUid, deletedAt, deleteReason, ...data } = record;
+    try {
+      await setDoc(doc(db, fromCollection || "ul_estimates_original", originalFirestoreId || firestoreId), {
+        ...data,
+        restoredBy: user?.email || "",
+        restoredAt: new Date().toISOString(),
+        editLogs: [...(data.editLogs || []), { time: new Date().toLocaleString("en-IN"), user_id: user?.email, action: `Restored (was deleted by ${deletedBy})` }],
+      });
+      await deleteDoc(doc(db, "ul_estimates_deleted", firestoreId));
+      message.success(`Restored ${record.estimateNo || ""}`);
+    } catch (e) { message.error("Restore failed: " + e.message); }
+    fetchAllEstimates();
+  };
+
+  const fmtTime = (t) => (t?.seconds ? new Date(t.seconds * 1000).toLocaleString("en-IN") : (t || ""));
 
   const getSectionTotal = (items) => items.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
   const grandTotal = sections.reduce((sum, section) => sum + getSectionTotal(section.items), 0);
@@ -732,6 +790,7 @@ const EstimatePage = () => {
         <div style={{ display: 'flex', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
           <Button type={activeTab === 'all' ? 'primary' : 'default'} onClick={() => setActiveTab('all')}>All Saved - Original ({savedEstimates.length})</Button>
           <Button type={activeTab === 'editable' ? 'primary' : 'default'} onClick={() => setActiveTab('editable')}>Updated History ({updatedEstimates.length})</Button>
+          <Button danger={deletedEstimates.length > 0} type={activeTab === 'deleted' ? 'primary' : 'default'} onClick={() => setActiveTab('deleted')}>Deleted ({deletedEstimates.length})</Button>
           <Button onClick={fetchAllEstimates} loading={loadingData}>Refresh</Button>
           <Button icon={<FileAddOutlined />} onClick={() => { setIsModalVisible(false); handleNewBlankEstimate(); }}>New Blank for New Client</Button>
         </div>
@@ -743,7 +802,7 @@ const EstimatePage = () => {
                 <Input prefix={<SearchOutlined />} placeholder="Search by Client Name" value={searchClient} onChange={e => setSearchClient(e.target.value)} style={{ marginBottom: 10 }} allowClear />
                 <List dataSource={filteredAll} locale={{ emptyText: "No original estimates - Save one!" }} renderItem={(item) => (
                   <List.Item actions={[<Button type="primary" size="small" onClick={() => loadEstimateFromStorage(item)}>Open & Edit</Button>, <Button danger size="small" onClick={() => deleteOriginal(item)}>Delete</Button>]}>
-                    <List.Item.Meta title={`${item.estimateNo} - ${item.client?.name || "Unnamed"} (${item.estimateDate})`} description={<><div>Client: {item.client?.name} | Total: {item.grandTotal} | By: {item.createdBy} | ORIGINAL</div><div style={{ fontSize: 11, color: '#888' }}>Firestore ID: {item.firestoreId?.slice(0,6)}...</div></>} />
+                    <List.Item.Meta title={`${item.estimateNo} - ${item.client?.name || "Unnamed"} (${item.estimateDate})`} description={<><div>Client: {item.client?.name} | Total: {item.grandTotal} | By: {item.createdBy} | ORIGINAL</div><div style={{ fontSize: 11, color: '#888' }}>Firestore ID: {item.firestoreId}</div></>} />
                   </List.Item>
                 )} />
               </>
@@ -753,10 +812,24 @@ const EstimatePage = () => {
                 <Input prefix={<SearchOutlined />} placeholder="Search Updated by Client Name" value={searchEditable} onChange={e => setSearchEditable(e.target.value)} style={{ marginBottom: 10 }} allowClear />
                 <List dataSource={filteredEditable} locale={{ emptyText: "No updated estimates yet" }} renderItem={(item) => (
                   <List.Item actions={[<Button type="primary" size="small" onClick={() => loadEstimateFromStorage(item)}>Open</Button>, <Button danger size="small" onClick={() => deleteUpdated(item)}>Delete</Button>]}>
-                    <List.Item.Meta title={`${item.originalEstimateNo} - V${item.version} - ${item.client?.name}`} description={<div><div>Updated: {item.updatedAt} by {item.updatedBy} | Total: {item.grandTotal}</div><div style={{ maxHeight: 60, overflowY: 'auto' }}>{item.editLogs?.slice(0,3).map((l, i) => <div key={i} style={{ fontSize: 10 }}>{l.time} - {l.user_id} - {l.action}</div>)} {item.editLogs?.length > 3 && <div style={{ fontSize: 10 }}>+ {item.editLogs.length - 3} more...</div>}</div></div>} />
+                    <List.Item.Meta title={`${item.originalEstimateNo} - V${item.version} - ${item.client?.name}`} description={<div><div>Updated: {item.updatedAt} by {item.updatedBy} | Total: {item.grandTotal}</div><div style={{ fontSize: 11, color: '#888' }}>Firestore ID: {item.firestoreId}</div><div style={{ maxHeight: 60, overflowY: 'auto' }}>{item.editLogs?.slice(0,3).map((l, i) => <div key={i} style={{ fontSize: 10 }}>{l.time} - {l.user_id} - {l.action}</div>)} {item.editLogs?.length > 3 && <div style={{ fontSize: 10 }}>+ {item.editLogs.length - 3} more...</div>}</div></div>} />
                   </List.Item>
                 )} />
               </>
+            )}
+            {activeTab === 'deleted' && (
+              <List dataSource={deletedEstimates} locale={{ emptyText: "Nothing deleted" }} renderItem={(item) => (
+                <List.Item actions={[<Button type="primary" size="small" onClick={() => restoreDeleted(item)}>Restore</Button>]}>
+                  <List.Item.Meta
+                    title={`${item.estimateNo || "-"}${item.version ? ` V${item.version}` : ""} - ${item.client?.name || "Unnamed"}`}
+                    description={<>
+                      <div style={{ color: '#cf1322' }}>Deleted by <strong>{item.deletedBy}</strong>{item.deletedByName ? ` (${item.deletedByName})` : ''} on {fmtTime(item.deletedAt)}</div>
+                      <div>Reason: {item.deleteReason || '-'} | From: {item.fromCollection === 'ul_estimates_updated' ? 'Updated History' : 'All Saved'} | Total: {item.grandTotal}</div>
+                      <div style={{ fontSize: 11, color: '#888' }}>Firestore ID: {item.originalFirestoreId} | Created by: {item.createdBy}</div>
+                    </>}
+                  />
+                </List.Item>
+              )} />
             )}
           </>
         )}
