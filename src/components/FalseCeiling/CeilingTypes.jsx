@@ -1,9 +1,16 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { CheckCircleFilled, ArrowRightOutlined } from '@ant-design/icons';
 import { ceilingTypes } from '../../data/ceilingGuide';
 import SectionHeading from '../SectionHeading';
 
-// False Ceiling page: the 4 ceiling types and where each one works best
+// False Ceiling page: the 4 ceiling types and where each one works best (each links to its own page)
+const TYPE_PAGE = {
+  'Gypsum False Ceiling': '/gypsum-false-ceiling',
+  'POP False Ceiling': '/pop-false-ceiling',
+  'PVC False Ceiling': '/pvc-false-ceiling',
+  'Wooden False Ceiling': '/wooden-false-ceiling',
+};
 const CeilingTypes = ({ onOpenForm }) => {
   return (
     <section aria-labelledby="types-title" className="bg-brand-soft px-4 py-12 sm:px-6 lg:py-20">
@@ -38,6 +45,11 @@ const CeilingTypes = ({ onOpenForm }) => {
                   ))}
                 </ul>
                 <div className="mt-auto pt-5">
+                  {TYPE_PAGE[t.title] && (
+                    <Link to={TYPE_PAGE[t.title]} className="mb-2 inline-flex items-center gap-1.5 text-[14px] font-semibold text-brand-red no-underline hover:text-brand-red-dark">
+                      {t.title}: designs &amp; details <ArrowRightOutlined className="text-[11px]" />
+                    </Link>
+                  )}
                   <button
                     type="button"
                     onClick={() => typeof onOpenForm === 'function' && onOpenForm()}

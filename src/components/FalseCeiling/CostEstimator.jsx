@@ -15,7 +15,7 @@ import { estimator, contact } from '../../data/siteData';
 const inr = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 const round1000 = (n) => Math.max(1000, Math.round(n / 1000) * 1000);
 
-const PhotoCard = ({ active, onClick, image, imageAlt, title, sub, role = 'radio' }) => (
+const PhotoCard = ({ active, onClick, image, imageAlt, title, sub, role = 'radio', showPhoto = true }) => (
   <button
     type="button"
     role={role}
@@ -25,7 +25,7 @@ const PhotoCard = ({ active, onClick, image, imageAlt, title, sub, role = 'radio
       active ? 'border-brand-red shadow-card' : 'border-[#e2e8f0] hover:border-brand-red/40'
     }`}
   >
-    <img
+    {showPhoto && <img
       src={image}
       alt={imageAlt}
       loading="lazy"
@@ -33,7 +33,7 @@ const PhotoCard = ({ active, onClick, image, imageAlt, title, sub, role = 'radio
       width="480"
       height="300"
       className="block aspect-[16/10] h-auto w-full object-cover transition duration-500 group-hover:scale-105"
-    />
+    />}
     <span className="block px-2 py-2 sm:px-3 sm:py-2.5">
       <span className="block text-[12.5px] font-semibold leading-tight text-brand-navy sm:text-sm">{title}</span>
       <span className="mt-0.5 block text-[11px] leading-snug text-gray-600 sm:text-xs">{sub}</span>
@@ -42,11 +42,13 @@ const PhotoCard = ({ active, onClick, image, imageAlt, title, sub, role = 'radio
   </button>
 );
 
-const CostEstimator = ({ onOpenForm }) => {
+// initialMaterial: material picked when the page opens (e.g. 'pop' on the POP page)
+// showPhotos=false: text cards only (landing pages that already show these photos elsewhere)
+const CostEstimator = ({ onOpenForm, initialMaterial, showPhotos = true }) => {
   const { materials, designTiers, roomPresets, lightRate, rangeSpread } = estimator;
 
   const [area, setArea] = useState(estimator.defaultArea);
-  const [materialKey, setMaterialKey] = useState(materials[0].key);
+  const [materialKey, setMaterialKey] = useState(materials.some((m) => m.key === initialMaterial) ? initialMaterial : materials[0].key);
   const [tierKey, setTierKey] = useState(designTiers[1].key);
   const [lightPoints, setLightPoints] = useState(estimator.defaultLightPoints);
   const [shown, setShown] = useState(false); // estimate appears only after "Calculate"
@@ -148,6 +150,7 @@ const CostEstimator = ({ onOpenForm }) => {
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3" role="radiogroup" aria-label="Material">
                 {materials.map((m) => (
                   <PhotoCard
+                    showPhoto={showPhotos}
                     key={m.key}
                     active={materialKey === m.key}
                     onClick={() => setMaterialKey(m.key)}
@@ -166,6 +169,7 @@ const CostEstimator = ({ onOpenForm }) => {
               <div className="grid grid-cols-3 gap-2 sm:gap-3" role="radiogroup" aria-label="Design">
                 {designTiers.map((t) => (
                   <PhotoCard
+                    showPhoto={showPhotos}
                     key={t.key}
                     active={tierKey === t.key}
                     onClick={() => setTierKey(t.key)}

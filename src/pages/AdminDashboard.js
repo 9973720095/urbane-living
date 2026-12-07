@@ -19,6 +19,7 @@ const { Content, Sider, Header } = Layout;
 const PAGE_ICONS = {
   'page:home': <HomeOutlined />,
   'page:false-ceiling': <BulbOutlined />,
+  'page:ceiling-types': <BulbOutlined />,
   Bedroom: <HomeOutlined />,
   'Living Hall': <LayoutOutlined />,
   Kitchen: <CoffeeOutlined />,

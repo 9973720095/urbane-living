@@ -28,6 +28,8 @@ import PromiseStrip from './components/PromiseStrip';
 import Seo from './components/Seo';
 import NotFoundPage from './pages/NotFoundPage';
 import LocalServicePage from './pages/LocalServicePage';
+import CeilingLandingPage from './pages/CeilingLandingPage';
+import { ceilingPages } from './data/ceilingPages';
 import AreasPage from './pages/AreasPage';
 import LocalityPage from './pages/LocalityPage';
 import { localServices } from './data/localSeo';
@@ -323,6 +325,11 @@ function App() {
               path={`/${s.slug}/:city`}
               element={<LocalServicePage serviceSlug={s.slug} onOpenForm={handleOpen} />}
             />
+          ))}
+
+          {/* False ceiling landing pages: /gypsum-false-ceiling, /pop-false-ceiling ... (data/ceilingPages.js) */}
+          {ceilingPages.map((p) => (
+            <Route key={p.slug} path={`/${p.slug}`} element={<CeilingLandingPage page={p} onOpenForm={handleOpen} />} />
           ))}
 
           {/* Any unknown URL: 404 page (noindex) - always keep this LAST */}

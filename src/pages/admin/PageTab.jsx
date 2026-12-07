@@ -11,6 +11,7 @@ import PageSections from './PageSections';
 export const ADMIN_PAGES = [
   { key: 'page:home', label: 'Home', images: ['Home'], sections: 'home', url: '/' },
   { key: 'page:false-ceiling', label: 'False Ceiling', images: ['False Ceiling page'], sections: 'false-ceiling', url: '/false-ceiling' },
+  { key: 'page:ceiling-types', label: 'Ceiling Type Pages', images: ['Gypsum False Ceiling page', 'POP False Ceiling page', 'PVC False Ceiling page', 'Wooden False Ceiling page', 'False Ceiling Price page', 'False Ceiling Contractor Gurgaon page'], url: '/gypsum-false-ceiling' },
   { key: 'Bedroom', label: 'Bedroom', images: ['Bedroom page'], sections: 'bedroom', url: '/bedroom', designs: 'Bedroom' },
   { key: 'Living Hall', label: 'Living Hall', images: ['Living Hall page'], sections: 'living', url: '/living-hall', designs: 'Living Hall' },
   { key: 'Kitchen', label: 'Kitchen', images: ['Modular Kitchen page'], sections: 'kitchen', url: '/kitchen', designs: 'Kitchen' },
