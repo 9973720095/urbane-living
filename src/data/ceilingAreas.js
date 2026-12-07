@@ -16,6 +16,7 @@ const all = [
   ['sector-56', 'Sector 56'],
   ['sector-57', 'Sector 57'],
   ['mg-road', 'MG Road'],
+  ['palam-vihar', 'Palam Vihar'],
 ];
 const nameOf = Object.fromEntries(all);
 
@@ -297,7 +298,7 @@ export const ceilingAreas = [
     do: ['Leak and seepage check of the slab', 'Which room to do first', 'Old wiring replacement'],
     avoid: ['A new ceiling under a damp slab', 'Very heavy designs in low rooms', 'Leaving old wiring in place'],
     photos: [['livingSofa', 'Gypsum ceiling with chandelier'], ['guestRoom', 'Simple ceiling in a guest room'], ['diningToKitchen', 'Dining opening into the kitchen']],
-    nearby: ['sector-56', 'sohna-road', 'mg-road'],
+    nearby: ['palam-vihar', 'sector-56', 'mg-road'],
     faqs: [
       { q: 'Can you do the ceiling while we live at home?', a: 'Yes. We work room by room, so the family can keep using the rest of the house.' },
       { q: 'Our top floor gets very hot. Will a false ceiling help?', a: 'The air gap above a false ceiling helps keep a little heat out; insulation above the board helps more and can be added.' },
@@ -405,6 +406,40 @@ export const ceilingAreas = [
       { q: 'Can the ceiling be refreshed without breaking the old one?', a: 'Often yes: a new gypsum ceiling can go under the old one after checking it and the slab for leaks.' },
       { q: 'Can you do it room by room?', a: 'Yes, with an itemised quote for each room.' },
       { q: 'Will you replace old wiring?', a: 'Yes. A ceiling refresh is the best time to renew wiring and light points.' },
+    ],
+  }),
+  build('palam-vihar', {
+    hero: 'livingCoveCeiling',
+    description: 'False ceiling in Palam Vihar, Gurgaon: for plotted houses and builder floors, with beams hidden, old wiring renewed and warm lights. Free 3D design and quote.',
+    subTitle: 'Plotted houses and builder floors: a full ceiling and lighting refresh, done room by room.',
+    introTitle: 'Homes lived in for years, ready for a refresh',
+    intro: [
+      'Palam Vihar has plotted houses and builder floors, many of them lived in for years. Rooms here are often bigger than in apartments, with beams, older wiring and tube lights that no longer suit the home.',
+      'We usually help families here with a full refresh: a false ceiling with warm, modern lighting, planned with a new kitchen and wardrobes if needed, and done room by room so you can stay at home.',
+    ],
+    works: [
+      ['Bigger rooms, layered ceilings', 'Larger drawing rooms can carry a two-level cove with spots.'],
+      ['Beams turned into features', 'Peripheral ceilings or bands that run along the beams.'],
+      ['Old wiring renewed', 'New wiring and light points above the new ceiling.'],
+      ['Top-floor comfort', 'The air gap above the ceiling keeps a little heat out of top floors.'],
+      ['Room by room', 'Work in stages while the family lives at home.'],
+      ['Warranty', 'A written 10-year anti-crack warranty.'],
+    ],
+    ideas: [
+      ['Drawing room', 'A layered cove with spots and a chandelier point.'],
+      ['Bedroom with a beam', 'A ceiling band along the beam with soft cove light.'],
+      ['Staircase & lobby', 'Recessed lights along the stair and entrance.'],
+      ['Terrace room', 'PVC or wood-look panels for rooms that face sun and rain.'],
+    ],
+    do: ['Leak check of the roof and slab', 'Beam positions and room heights', 'Which rooms to do first'],
+    avoid: ['A new ceiling under a damp roof', 'Keeping old wiring in place', 'Deep drops in rooms with low beams'],
+    photos: [['livingTvWall', 'Layered ceiling with chandelier'], ['masterBedroomRound', 'Bedroom with a round cove ceiling'], ['diningPendant', 'Dining ceiling with pendant']],
+    nearby: ['south-city', 'dlf-phase-1-5', 'dwarka-expressway'],
+    faqs: [
+      { q: 'Can a false ceiling hide beams in a Palam Vihar builder floor?', a: 'Yes. A peripheral ceiling or a band along the beam hides it with the wiring and keeps the centre of the room high.' },
+      { q: 'Will a false ceiling help on a hot top floor?', a: 'The air gap above a false ceiling keeps a little heat out; insulation above the board helps more. Fix any roof seepage first.' },
+      { q: 'Can you do the ceiling with a new kitchen and wardrobes?', a: 'Yes. We plan them together in one 3D design and do the work in the right order.' },
+      { q: 'Can the work be done while we live at home?', a: 'Yes. We work room by room, so the rest of the house stays in use.' },
     ],
   }),
 ];
