@@ -9,7 +9,7 @@ import Hero from '../components/Hero';
 import CostEstimator from '../components/FalseCeiling/CostEstimator';
 import useSeo from '../hooks/useSeo';
 import { brand, contact, siteUrl } from '../data/siteData';
-import { ceilingPages, ceilingFacts } from '../data/ceilingPages';
+import { ceilingPages, ceilingFacts, ceilingLinkLabel } from '../data/ceilingPages';
 
 const tag = 'mb-3 inline-block rounded-full bg-brand-red/10 px-3.5 py-1 text-[11px] font-semibold tracking-[0.16em] text-brand-red-dark';
 const h2 = 'm-0 text-[24px] font-semibold leading-tight text-brand-navy sm:text-[32px]';
@@ -17,7 +17,8 @@ const btnRed = 'inline-flex h-12 cursor-pointer items-center justify-center gap-
 
 export default function CeilingLandingPage({ page, onOpenForm }) {
   const [open, setOpen] = useState(0);
-  const path = `/${page.slug}`;
+  const path = page.path || `/${page.slug}`;
+  const crumbs = page.crumbs || [['False Ceiling', '/false-ceiling']];
   const photos = page.gallery.items;
   const openForm = () => typeof onOpenForm === 'function' && onOpenForm();
   const others = ceilingPages.filter((p) => p.slug !== page.slug);
@@ -31,7 +32,9 @@ export default function CeilingLandingPage({ page, onOpenForm }) {
       serviceType: 'False Ceiling Installation',
       url: `${siteUrl}${path}`,
       description: page.seo.description,
-      areaServed: ['Gurugram', 'Delhi', 'Noida', 'Greater Noida', 'Ghaziabad', 'Faridabad'],
+      areaServed: page.areaName
+        ? { '@type': 'Place', name: `${page.areaName}, Gurugram`, containedInPlace: { '@type': 'City', name: 'Gurugram' } }
+        : ['Gurugram', 'Delhi', 'Noida', 'Greater Noida', 'Ghaziabad', 'Faridabad'],
       provider: {
         '@type': 'HomeAndConstructionBusiness',
         name: brand.name,
@@ -46,8 +49,8 @@ export default function CeilingLandingPage({ page, onOpenForm }) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
-        { '@type': 'ListItem', position: 2, name: 'False Ceiling', item: `${siteUrl}/false-ceiling` },
-        { '@type': 'ListItem', position: 3, name: h1Text, item: `${siteUrl}${path}` },
+        ...crumbs.map(([name, to], i) => ({ '@type': 'ListItem', position: i + 2, name, item: `${siteUrl}${to}` })),
+        { '@type': 'ListItem', position: crumbs.length + 2, name: h1Text, item: `${siteUrl}${path}` },
       ],
     },
     {
@@ -55,7 +58,7 @@ export default function CeilingLandingPage({ page, onOpenForm }) {
       '@type': 'FAQPage',
       mainEntity: page.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
     },
-  ], [page, path, h1Text]);
+  ], [page, path, h1Text, crumbs]);
 
   useSeo({ title: page.seo.title, description: page.seo.description, path, image: page.hero.image, schema });
 
@@ -83,8 +86,12 @@ export default function CeilingLandingPage({ page, onOpenForm }) {
           <nav aria-label="Breadcrumb" className="text-xs text-gray-500 sm:text-sm">
             <Link to="/" className="text-gray-500 no-underline hover:text-brand-red"><HomeOutlined /> Home</Link>
             <span className="mx-2">/</span>
-            <Link to="/false-ceiling" className="text-gray-500 no-underline hover:text-brand-red">False Ceiling</Link>
-            <span className="mx-2">/</span>
+            {crumbs.map(([name, to]) => (
+              <React.Fragment key={to}>
+                <Link to={to} className="text-gray-500 no-underline hover:text-brand-red">{name}</Link>
+                <span className="mx-2">/</span>
+              </React.Fragment>
+            ))}
             <span className="text-brand-navy">{page.menu}</span>
           </nav>
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
@@ -243,7 +250,7 @@ export default function CeilingLandingPage({ page, onOpenForm }) {
         <div className="mx-auto max-w-[1200px]">
           <h2 className={`${h2} text-center`}>More on false ceilings</h2>
           <ul className="m-0 mt-6 flex list-none flex-wrap justify-center gap-2 p-0">
-            {[...others.map((p) => ({ to: `/${p.slug}`, label: `${p.hero.title}${p.slug.includes('gurgaon') ? ' in Gurgaon' : ''}` })),
+            {[...others.map((p) => ({ to: `/${p.slug}`, label: ceilingLinkLabel(p) })),
               { to: '/false-ceiling/gurgaon', label: 'False Ceiling in Gurugram (Gurgaon)' },
               { to: '/false-ceiling', label: 'All false ceiling designs' },
               { to: '/blog/pop-vs-gypsum-false-ceiling', label: 'POP vs gypsum: which is better?' },

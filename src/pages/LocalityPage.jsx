@@ -12,6 +12,7 @@ import useSeo from '../hooks/useSeo';
 import NotFoundPage from './NotFoundPage';
 import { brand, contact, siteUrl } from '../data/siteData';
 import { slot } from '../data/media';
+import { findCeilingArea } from '../data/ceilingAreas';
 import { localServices, localProcess, localityPage, findLocalCity, findLocality, findLocalService, slugify } from '../data/localSeo';
 
 // hero background of every locality page (different from the service cards below it)
@@ -282,6 +283,11 @@ export default function LocalityPage({ onOpenForm }) {
           <Link to={`/interior-designers/${city.slug}`} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-red no-underline hover:underline">
             All of {city.name} <ArrowRightOutlined />
           </Link>
+          {city.slug === 'gurgaon' && findCeilingArea(slugify(loc.name)) && (
+            <Link to={findCeilingArea(slugify(loc.name)).path} className="ml-5 mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-red no-underline hover:underline">
+              False ceiling in {loc.name} <ArrowRightOutlined />
+            </Link>
+          )}
         </nav>
       </section>
 

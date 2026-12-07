@@ -310,6 +310,7 @@ const price = {
   ...R,
   material: null,
   menu: 'Price per sq ft',
+  linkLabel: 'False Ceiling Price per Sq Ft',
   seo: {
     title: 'False Ceiling Price per Sq Ft with Material | Free Calculator',
     description: 'Calculate your false ceiling price per sq ft with material in 30 seconds: gypsum, POP, PVC or wooden, any design and lights. Free site visit in Gurugram & NCR.',
@@ -381,6 +382,7 @@ const contractor = {
   ...C,
   material: null,
   menu: 'Contractor in Gurgaon',
+  linkLabel: 'False Ceiling Contractor in Gurgaon',
   seo: {
     title: 'False Ceiling Contractor in Gurgaon | 3D Design, 7 Days*',
     description: 'False ceiling contractor in Gurgaon: free site visit, 3D design, itemised quote and our own team for gypsum, POP, PVC and wooden ceilings. 10-year warranty.',
@@ -446,7 +448,341 @@ const contractor = {
   ],
 };
 
-export const ceilingPages = [gypsum, pop, pvc, wooden, price, contractor];
+
+/* ═════════════════════════ Phase 2: room pages ═════════════════════════ */
+
+/* ───────────────────────── 7. Bedroom ───────────────────────── */
+const B = page('false-ceiling-design-for-bedroom', 'Bedroom False Ceiling');
+const bedroom = {
+  ...B,
+  material: 'gypsum',
+  menu: 'Bedroom',
+  seo: {
+    title: 'False Ceiling Design for Bedroom | Gurgaon & Delhi NCR',
+    description: 'Bedroom false ceiling designs in Gurgaon & Delhi NCR: soft cove light, wooden strips over the bed, AC kept in the ceiling line. Free 3D design and calculator.',
+  },
+  hero: {
+    title: 'False Ceiling Design',
+    highlight: 'for Bedroom',
+    subTitle: 'Soft, indirect light for better sleep, with the AC and wiring hidden neatly in the ceiling.',
+    formTitle: 'Get Your Bedroom Ceiling Quote',
+    ...hero(B.slug, B.label, 'masterBedroomRound'),
+  },
+  intro: {
+    tag: 'BEDROOM FALSE CEILING',
+    title: 'A ceiling made for rest',
+    paragraphs: [
+      'A bedroom ceiling should calm the room down, not light it up like an office. The best bedroom designs use a soft cove of hidden LED light around the edge, a few warm spot lights for reading, and dimmable control so the light can drop at night.',
+      'We plan the ceiling with the bed, wardrobe and AC position together in your 3D design, so the AC grille, curtain pelmet and lights all line up, and nothing shines straight into your eyes when you lie down.',
+    ],
+  },
+  benefits: {
+    title: 'What makes a good bedroom ceiling',
+    items: [
+      ['Soft cove light', 'Hidden LED strip around the edge gives a warm glow without glare.'],
+      ['No light over the pillow', 'Spot lights are placed away from where you lie, so they never shine in your eyes.'],
+      ['Dimmable and warm', 'Warm white light that you can dim for the night.'],
+      ['AC kept in the ceiling line', 'Split or ducted AC grilles planned into the design, not added later.'],
+      ['Curtain pelmet built in', 'A recess for curtain tracks and hidden light along the window.'],
+      ['Feature over the bed', 'A wooden strip or panel that runs from the bed wall onto the ceiling.'],
+    ],
+  },
+  uses: {
+    title: 'Bedroom ceiling ideas',
+    items: [
+      ['Simple cove', 'A peripheral gypsum ceiling with hidden LED: clean and timeless.'],
+      ['Wooden strip over the bed', 'Warm wood running from the bed wall onto the ceiling.'],
+      ['Round or curved centre', 'A soft round panel with cove light for a larger master bedroom.'],
+      ['Low ceiling? Keep it slim', 'Only a slim border, so a low room still feels open.'],
+    ],
+  },
+  goodToKnow: {
+    title: 'Good to know for bedrooms',
+    pros: ['Gypsum is quick, clean and gives an even finish for cove light', 'Plan the bed, wardrobe and AC first', 'Use warm white, dimmable lights'],
+    cons: ['Avoid a full drop in a room with a low ceiling', 'Avoid bright spots right above the bed', 'Do not leave the AC grille position for later'],
+  },
+  gallery: { title: 'Bedroom ceilings by our team', items: photos(B.slug, B.label, [
+    ['plumBedroom', 'Arched bed wall under a soft cove ceiling'],
+    ['parentsBedroom', 'Wooden ceiling panels over a bed'],
+    ['guestRoom', 'Simple ceiling in a guest room'],
+    ['kidsRoomJungle', 'Kids bedroom with lit shelves'],
+  ]) },
+  faqs: [
+    { q: 'Which false ceiling is best for a bedroom?', a: 'Gypsum, usually as a peripheral cove with hidden LED light. It is quick to install, low on dust and gives an even finish for soft light.' },
+    { q: 'What is the bedroom false ceiling cost?', a: 'It depends on the room size, design and number of lights. Use the free calculator on this page for your estimate; the final rate comes in an itemised quote after a free site visit.' },
+    { q: 'Is a false ceiling good for a small or low bedroom?', a: 'Yes, if you keep it slim: a narrow peripheral border with a cove keeps the centre high, so the room does not feel low.' },
+    { q: 'Where should lights go in a bedroom ceiling?', a: 'A cove around the edge for soft light, warm spots near the wardrobe and reading spots by the bed, never right above the pillow.' },
+    { q: 'Can the AC be hidden in the bedroom ceiling?', a: 'Yes. Split AC piping and ducted AC grilles are planned into the ceiling line in the 3D design.' },
+    { q: 'How long does a bedroom false ceiling take?', a: 'A single bedroom is usually done in a few days; a full home of up to about 1,000 sq. ft. of ceiling takes around 7 working days after design approval.' },
+  ],
+};
+
+/* ───────────────────────── 8. Living room & hall ───────────────────────── */
+const L = page('false-ceiling-design-for-living-room', 'Living Room False Ceiling');
+const livingRoom = {
+  ...L,
+  material: 'gypsum',
+  menu: 'Living Room & Hall',
+  seo: {
+    title: 'Living Room & Hall False Ceiling Design | Gurgaon & NCR',
+    description: 'Living room and hall false ceiling designs in Gurgaon & NCR: layered coves, spot lights and chandelier points planned in 3D. Free calculator and site visit.',
+  },
+  hero: {
+    title: 'Living Room & Hall',
+    highlight: 'False Ceiling Designs',
+    subTitle: 'Layered ceilings with cove, spot and chandelier lights, planned around your sofa, TV wall and dining.',
+    formTitle: 'Get Your Living Room Ceiling Quote',
+    ...hero(L.slug, L.label, 'livingRoundCeiling'),
+  },
+  intro: {
+    tag: 'LIVING ROOM & HALL FALSE CEILING',
+    title: 'The ceiling guests notice first',
+    paragraphs: [
+      'The living room, or hall, is where a false ceiling makes the biggest difference. A layered design with a cove of hidden light, spots over the sofa and a chandelier or pendant point over the centre table turns a plain room into the heart of the home.',
+      'We plan the ceiling with the TV wall, sofa, dining and AC together in 3D, so lights fall where you need them: soft for movie nights, bright when guests come over.',
+    ],
+  },
+  benefits: {
+    title: 'What a good living room ceiling does',
+    items: [
+      ['Lighting in layers', 'Cove for mood, spots for focus and a chandelier point for the centre.'],
+      ['Defines the zones', 'Separate ceiling shapes for the seating, dining and entrance areas of an open hall.'],
+      ['Hides AC and wiring', 'Ducted AC, split AC pipes and wiring kept above the ceiling.'],
+      ['Frames the TV wall', 'A cove or recess that lines up with the TV unit.'],
+      ['Makes the room feel bigger', 'A peripheral design keeps the centre high and draws the eye up.'],
+      ['Planned in 3D', 'You see the ceiling and the light at night before work starts.'],
+    ],
+  },
+  uses: {
+    title: 'Living room ceiling ideas',
+    items: [
+      ['Layered cove', 'Two levels with hidden LED and spots: the most popular choice.'],
+      ['Round centre panel', 'A round or curved panel over the seating, often in POP.'],
+      ['Wooden accent', 'A wooden strip that links the TV wall and the ceiling.'],
+      ['Open hall zoning', 'Different shapes over living, dining and entrance areas.'],
+    ],
+  },
+  goodToKnow: {
+    title: 'Good to know for living rooms',
+    pros: ['Gypsum for the main ceiling, POP for one curved feature', 'Plan the chandelier hook and its weight before the ceiling closes', 'Keep lights on separate switches for different moods'],
+    cons: ['Too many levels in a small hall can make it feel heavy', 'Spots directly over the TV cause glare on the screen', 'Do not close the ceiling before AC and wiring are done'],
+  },
+  gallery: { title: 'Living room ceilings by our team', items: photos(L.slug, L.label, [
+    ['livingTvWall', 'Layered ceiling with chandelier over the TV wall'],
+    ['livingCoveCeiling', 'Cove-lit layered living room ceiling'],
+    ['livingFlowerCeiling', 'Flower-shaped ceiling panel with cove light'],
+    ['livingSofa', 'Gypsum ceiling with chandelier over the sofa'],
+    ['openPlanLiving', 'Track lights over an open-plan living room'],
+    ['livingArchway', 'Warm living room seen through a wooden arch'],
+  ]) },
+  faqs: [
+    { q: 'Which false ceiling design is best for a living room?', a: 'A layered gypsum ceiling with a hidden cove, spot lights over the sofa and a chandelier point over the centre table suits most living rooms and halls.' },
+    { q: 'What is the hall false ceiling cost?', a: 'It depends on the area, design levels and number of lights. Use the free calculator on this page for your estimate; the final rate comes in an itemised quote after a free site visit.' },
+    { q: 'Is the living room and hall the same for a false ceiling?', a: 'Yes. In most Indian homes the hall is the living room. In open halls we often give the living, dining and entrance areas different ceiling shapes.' },
+    { q: 'How many lights does a living room ceiling need?', a: 'Usually a cove strip around the edge plus 6–10 spot or panel lights, depending on the size, and a chandelier or pendant point if you want one.' },
+    { q: 'Can a false ceiling hold a chandelier?', a: 'Yes, when the hook is fixed to the slab and planned before the ceiling is closed. We plan the chandelier point and weight in the design.' },
+    { q: 'Gypsum or POP for the hall?', a: 'Gypsum for the main ceiling; POP for a round or curved feature panel if your design has one.' },
+  ],
+};
+
+/* ───────────────────────── 9. Kitchen ───────────────────────── */
+const K = page('kitchen-false-ceiling', 'Kitchen False Ceiling');
+const kitchenCeiling = {
+  ...K,
+  material: 'gypsum',
+  menu: 'Kitchen',
+  seo: {
+    title: 'Kitchen False Ceiling Design: Gypsum & PVC | Gurgaon & NCR',
+    description: 'Kitchen false ceiling in Gurgaon & NCR: moisture-resistant gypsum or PVC, bright light over the counter and the chimney duct planned in. Free calculator.',
+  },
+  hero: {
+    title: 'Kitchen False Ceiling',
+    highlight: 'Gypsum & PVC Designs',
+    subTitle: 'Moisture-safe ceilings with bright, even light over the counter and the chimney duct planned in.',
+    formTitle: 'Get Your Kitchen Ceiling Quote',
+    ...hero(K.slug, K.label, 'uShapeKitchen'),
+  },
+  intro: {
+    tag: 'KITCHEN FALSE CEILING',
+    title: 'Built for steam, heat and bright light',
+    paragraphs: [
+      'A kitchen ceiling has a harder job than any other: steam, heat from cooking, oil and a chimney duct that has to run out of the room. That is why the material and the layout matter more here than the design.',
+      'We use moisture-resistant gypsum board or PVC panels, plan the chimney duct and exhaust before the ceiling closes, and put bright, even lights over the counter so you never cook in your own shadow.',
+    ],
+  },
+  benefits: {
+    title: 'What a good kitchen ceiling needs',
+    items: [
+      ['Moisture-safe material', 'Moisture-resistant gypsum board or PVC panels, not standard board.'],
+      ['Chimney duct planned', 'The duct route and a service panel are planned in, so the chimney can be cleaned and serviced.'],
+      ['Light on the counter', 'Bright, even panel or spot lights over the work area, not behind you.'],
+      ['Easy to clean', 'A flat, simple surface that is easy to wipe; PVC is the easiest.'],
+      ['Matches the cabinets', 'The ceiling line meets the top of tall units and lofts neatly.'],
+      ['Done in the right order', 'Ceiling after electrical and plumbing, before the modular kitchen is fitted.'],
+    ],
+  },
+  uses: {
+    title: 'Kitchen ceiling ideas',
+    items: [
+      ['Flat & bright', 'A flat moisture-resistant gypsum ceiling with panel lights: simple and practical.'],
+      ['PVC near the sink', 'PVC over the wet area and utility, where steam and water reach the ceiling.'],
+      ['Open kitchen cove', 'A cove that continues from the living area into an open kitchen.'],
+      ['Under the loft', 'A slim drop that lines up with loft cabinets and hides the duct.'],
+    ],
+  },
+  goodToKnow: {
+    title: 'Good to know for kitchens',
+    pros: ['Use moisture-resistant gypsum or PVC', 'Keep a service panel for the chimney duct', 'Put lights over the counter, not in the middle of the room'],
+    cons: ['Standard gypsum or POP near the hob or sink', 'Closing the ceiling before the duct route is fixed', 'Decorative designs that collect oil and dust'],
+  },
+  gallery: { title: 'Kitchens by our team', items: photos(K.slug, K.label, [
+    ['kitchenLOpen', 'Open kitchen with a clean flat ceiling'],
+    ['lShapeKitchenFridge', 'L-shaped kitchen with tall fridge unit'],
+    ['galleyKitchen', 'Parallel kitchen with built-in microwave'],
+    ['diningToKitchen', 'Kitchen opening from the dining area'],
+  ]) },
+  faqs: [
+    { q: 'Is a false ceiling good for a kitchen?', a: 'Yes, with the right material: moisture-resistant gypsum or PVC, with the chimney duct and lights planned in.' },
+    { q: 'Which false ceiling is best for a kitchen, gypsum or PVC?', a: 'Moisture-resistant gypsum gives a smooth, painted look; PVC is fully waterproof and easiest to wipe. Many kitchens use gypsum for the main area and PVC near the sink or utility.' },
+    { q: 'Will the chimney duct fit above the false ceiling?', a: 'Yes. We plan the duct route and keep a service panel so the chimney can be serviced later.' },
+    { q: 'What is the kitchen false ceiling cost?', a: 'It depends on the area, material and lights. Use the free calculator on this page; the final rate comes in an itemised quote after a free site visit.' },
+    { q: 'Should the false ceiling be done before the modular kitchen?', a: 'Yes. Do electrical and plumbing first, then the ceiling, then fit the modular kitchen.' },
+    { q: 'Can POP be used in a kitchen?', a: 'It is better not to. POP does not handle steam well; use moisture-resistant gypsum or PVC.' },
+  ],
+};
+
+/* ───────────────────────── 10. Kids room ───────────────────────── */
+const KR = page('kids-room-false-ceiling', 'Kids Room False Ceiling');
+const kidsRoom = {
+  ...KR,
+  material: 'pop',
+  menu: 'Kids Room',
+  seo: {
+    title: 'Kids Room False Ceiling Design | Gurgaon & Delhi NCR',
+    description: 'Kids room false ceiling designs in Gurgaon & NCR: playful shapes, soft night glow and bright light over the study table. Free 3D design and calculator.',
+  },
+  hero: {
+    title: 'Kids Room',
+    highlight: 'False Ceiling Designs',
+    subTitle: 'Playful shapes, a soft night glow and bright light for homework, planned in 3D with you and your child.',
+    formTitle: 'Get Your Kids Room Ceiling Quote',
+    ...hero(KR.slug, KR.label, 'kidsRoomJungle'),
+  },
+  intro: {
+    tag: 'KIDS ROOM FALSE CEILING',
+    title: 'Fun to look at, easy to grow out of',
+    paragraphs: [
+      'A kids room ceiling can be the most fun ceiling in the house: a cloud, a sun, stars or soft waves, with a warm glow for bedtime. It also has a practical job: bright, even light over the study table and nothing fragile within reach of a bunk bed.',
+      'We keep the base simple and add the playful part as one feature, so the room can grow with your child. A new paint colour later is all it takes to make it feel older.',
+    ],
+  },
+  benefits: {
+    title: 'What a good kids room ceiling does',
+    items: [
+      ['One playful feature', 'A sun, cloud, stars or wave shape, usually in POP, on a simple base.'],
+      ['Night glow', 'A soft cove or star lights for bedtime, on a dimmer.'],
+      ['Bright study light', 'Even, glare-free light over the study table.'],
+      ['Safe near bunk beds', 'No hanging lights or fragile fittings close to an upper bunk.'],
+      ['Grows with the child', 'A simple base that only needs new paint as your child grows.'],
+      ['Designed together', 'See it in 3D with your child before work starts.'],
+    ],
+  },
+  uses: {
+    title: 'Kids room ceiling ideas',
+    items: [
+      ['Sun or cloud panel', 'A cut-out shape with cove light around it.'],
+      ['Starry night', 'Small spot or fibre lights set in a dark ceiling panel.'],
+      ['Soft waves', 'Curved POP bands with hidden light.'],
+      ['Simple cove', 'A clean cove for older children and teens.'],
+    ],
+  },
+  goodToKnow: {
+    title: 'Good to know for kids rooms',
+    pros: ['Keep the playful part as one feature', 'Put a dimmer on the night light', 'Plan the study table light first'],
+    cons: ['Hanging lights near a bunk bed', 'Very busy designs that a child outgrows quickly', 'Bright cool light for sleeping time'],
+  },
+  gallery: { title: 'Kids rooms by our team', items: photos(KR.slug, KR.label, [
+    ['kidsBedroomBlue', 'Sun-shaped ceiling over a kids study area'],
+  ]) },
+  faqs: [
+    { q: 'Which false ceiling is best for a kids room?', a: 'A simple gypsum base with one playful feature, often in POP for curves and cut-out shapes, and warm, dimmable light for bedtime.' },
+    { q: 'Is a false ceiling safe in a kids room with a bunk bed?', a: 'Yes. We keep hanging lights and fragile fittings away from the upper bunk and use flush lights near the bed.' },
+    { q: 'What is the kids room false ceiling cost?', a: 'It depends on the room size, the feature shape and the lights. Use the free calculator on this page for your estimate; the final rate comes in an itemised quote after a free site visit.' },
+    { q: 'What lights should a kids room ceiling have?', a: 'Bright, even light over the study table, a soft cove or star lights for bedtime, and a dimmer.' },
+    { q: 'Will my child outgrow the design?', a: 'Not if the playful shape is one feature on a simple base; a new paint colour later gives the room a grown-up look.' },
+    { q: 'Can you make star or galaxy ceilings?', a: 'Yes, with small spot or fibre-optic lights set in a dark ceiling panel, planned in the 3D design.' },
+  ],
+};
+
+/* ───────────────────────── 11. Dining room ───────────────────────── */
+const D = page('false-ceiling-design-for-dining-room', 'Dining Room False Ceiling');
+const diningRoom = {
+  ...D,
+  material: 'gypsum',
+  menu: 'Dining Room',
+  seo: {
+    title: 'Dining Room False Ceiling Design | Gurgaon & Delhi NCR',
+    description: 'Dining room false ceiling designs in Gurgaon & NCR: a raised panel or wooden accent with a pendant centred over the table. Free 3D design and calculator.',
+  },
+  hero: {
+    title: 'Dining Room',
+    highlight: 'False Ceiling Designs',
+    subTitle: 'A ceiling feature centred over your table, with a pendant point and warm light for family meals.',
+    formTitle: 'Get Your Dining Ceiling Quote',
+    ...hero(D.slug, D.label, 'diningPendant'),
+  },
+  intro: {
+    tag: 'DINING ROOM FALSE CEILING',
+    title: 'Light where the family sits',
+    paragraphs: [
+      'In most flats the dining area is part of the hall, so the ceiling does two jobs: it marks the dining zone and it holds the light over the table. A raised panel, a round shape or a wooden accent centred over the table does both.',
+      'The key is the centre: we fix the table position first, then centre the ceiling feature and the pendant point over it, so the light falls on the table and not on someone\'s head.',
+    ],
+  },
+  benefits: {
+    title: 'What a good dining ceiling does',
+    items: [
+      ['Centred on the table', 'The feature and pendant point line up with the table, not the room.'],
+      ['Marks the dining zone', 'A different shape from the living area makes an open hall feel organised.'],
+      ['Warm, focused light', 'A pendant or cluster light with soft cove light around it.'],
+      ['Wooden accent option', 'A wooden panel adds warmth over the table.'],
+      ['Matches the crockery unit', 'Light and lines that work with the crockery or bar unit.'],
+      ['Pendant planned in', 'The hook, wiring and weight are fixed before the ceiling closes.'],
+    ],
+  },
+  uses: {
+    title: 'Dining ceiling ideas',
+    items: [
+      ['Raised panel', 'A rectangular recess with cove light over a 6-seater table.'],
+      ['Round panel', 'A circular shape over a round table, often in POP.'],
+      ['Wooden panel', 'Wooden or wood-look panel with a pendant in the middle.'],
+      ['Cluster pendant', 'A group of pendants over a long table.'],
+    ],
+  },
+  goodToKnow: {
+    title: 'Good to know for dining areas',
+    pros: ['Fix the table size and position first', 'Plan the pendant hook in the slab', 'Keep dining lights on their own switch'],
+    cons: ['Centring the feature on the room instead of the table', 'Pendants hung too low or too high', 'Bright cool light over the table'],
+  },
+  gallery: { title: 'Dining areas by our team', items: photos(D.slug, D.label, [
+    ['diningOpenKitchen', 'Dining ceiling with cluster pendant light'],
+    ['diningCrockery', 'Dining area with wooden crockery unit'],
+    ['diningToKitchen', 'Dining space opening into the kitchen'],
+    ['openPlanLiving', 'Open-plan living and dining'],
+  ]) },
+  faqs: [
+    { q: 'Which false ceiling design suits a dining area?', a: 'A raised panel, round shape or wooden accent centred over the table, with a pendant point and soft cove light around it.' },
+    { q: 'What is the dining room false ceiling cost?', a: 'It depends on the size, design and lights. Use the free calculator on this page for your estimate; the final rate comes in an itemised quote after a free site visit.' },
+    { q: 'How high should a pendant light hang over a dining table?', a: 'Usually about 30–36 inches above the table top, so it lights the table without blocking the view across it.' },
+    { q: 'My dining area is part of the hall. Does it need a separate ceiling?', a: 'A different ceiling shape over the dining area helps mark the zone in an open hall, while the cove ties both areas together.' },
+    { q: 'Gypsum, POP or wood for a dining ceiling?', a: 'Gypsum for the base; POP for a round shape; a wooden panel for warmth. Many dining ceilings combine two of them.' },
+    { q: 'Can a false ceiling hold a heavy chandelier over the table?', a: 'Yes, when the hook is fixed to the slab and planned before the ceiling is closed.' },
+  ],
+};
+
+export const ceilingPages = [gypsum, pop, pvc, wooden, price, contractor, bedroom, livingRoom, kitchenCeiling, kidsRoom, diningRoom];
 export const findCeilingPage = (slug) => ceilingPages.find((p) => p.slug === slug);
-export const ceilingPageLinks = ceilingPages.map((p) => ({ to: `/${p.slug}`, label: p.menu }));
+// link text for a ceiling page, e.g. 'Gypsum False Ceiling', 'Bedroom False Ceiling'
+export const ceilingLinkLabel = (p) => p.linkLabel || `${p.menu} False Ceiling`;
+export const ceilingPageLinks = ceilingPages.map((p) => ({ to: `/${p.slug}`, label: ceilingLinkLabel(p) }));
 export const ceilingFacts = commonFacts;

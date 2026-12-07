@@ -1,0 +1,412 @@
+// Phase 3: false ceiling pages for Gurugram areas, /false-ceiling/gurgaon/<area>.
+// Same layout as the other ceiling pages (pages/CeilingLandingPage.jsx). Every area has its OWN text:
+// the kind of homes there, what works, what to watch out for and area FAQs. Real projects are named
+// only where we really worked. No prices. Photos: Admin -> Ceiling Type Pages (Gurugram areas).
+import { slot, slotAlt, gallery } from './media';
+
+const LABEL = 'False Ceiling Gurugram Areas page';
+const all = [
+  ['golf-course-road', 'Golf Course Road'],
+  ['golf-course-extension-road', 'Golf Course Extension Road'],
+  ['sohna-road', 'Sohna Road'],
+  ['dwarka-expressway', 'Dwarka Expressway'],
+  ['new-gurgaon', 'New Gurgaon'],
+  ['dlf-phase-1-5', 'DLF Phase 1–5'],
+  ['south-city', 'South City'],
+  ['sector-56', 'Sector 56'],
+  ['sector-57', 'Sector 57'],
+  ['mg-road', 'MG Road'],
+];
+const nameOf = Object.fromEntries(all);
+
+const build = (slug, d) => {
+  const name = nameOf[slug];
+  const id = `ceiling-gurgaon.${slug}`;
+  const place = /gurgaon/i.test(name) ? name : `${name}, Gurgaon`; // 'New Gurgaon', not 'New Gurgaon, Gurgaon'
+  return {
+    slug: `false-ceiling/gurgaon/${slug}`,
+    path: `/false-ceiling/gurgaon/${slug}`,
+    areaSlug: slug,
+    areaName: name,
+    material: d.material || 'gypsum',
+    menu: name,
+    crumbs: [['False Ceiling', '/false-ceiling'], ['Gurugram', '/false-ceiling/gurgaon']],
+    seo: {
+      title: `False Ceiling in ${place} | Designs & Free Quote`.length <= 62
+        ? `False Ceiling in ${place} | Designs & Free Quote`
+        : `False Ceiling in ${place} | Free Quote`,
+      description: d.description,
+    },
+    hero: {
+      title: 'False Ceiling in',
+      highlight: place,
+      subTitle: d.subTitle,
+      formTitle: `Get Your ${name} Ceiling Quote`,
+      image: slot(`${id}.banner`, d.hero, 1600, `${LABEL} › ${name} › Top banner`),
+      imageAlt: slotAlt(`${id}.banner`, d.hero),
+    },
+    intro: { tag: `FALSE CEILING IN ${name.toUpperCase()}`, title: d.introTitle, paragraphs: d.intro },
+    benefits: { title: `What works in ${name} homes`, items: d.works },
+    uses: { title: `Ceiling ideas for ${name}`, items: d.ideas },
+    goodToKnow: { title: `Before you start in ${name}`, pros: d.do, cons: d.avoid, prosTitle: 'Plan for', consTitle: 'Watch out for' },
+    gallery: {
+      title: `Ceiling designs that suit ${name} homes`,
+      items: gallery(`${id}.gallery`, `${LABEL} › ${name} › Photos`, d.photos.map(([key, title]) => ({ key, title })))
+        .map((x) => ({ id: x.id, title: x.title, alt: x.alt, src: x.src(1200), thumb: x.src(720) })),
+    },
+    areas: {
+      title: 'False ceiling in nearby areas',
+      items: d.nearby.map((s) => [nameOf[s], `/false-ceiling/gurgaon/${s}`]).concat([['All of Gurugram', '/false-ceiling/gurgaon'], [`Interiors in ${name}`, `/interior-designers/gurgaon/${slug}`]]),
+    },
+    faqs: [
+      ...d.faqs,
+      { q: `What is the false ceiling cost in ${name}?`, a: 'It depends on the material, design, measured area and light points. Use the free calculator on this page for your estimate; the final rate is fixed in an itemised quote after a free site visit.' },
+      { q: `Do you give a free site visit in ${name}?`, a: `Yes. We visit your home in ${name}, measure every room, check beams, AC and light points, and share a 3D design and an itemised quote. The visit is free.` },
+    ],
+  };
+};
+
+export const ceilingAreas = [
+  build('golf-course-road', {
+    hero: 'livingTvWall',
+    description: 'False ceiling in Golf Course Road, Gurgaon: layered gypsum ceilings for premium apartments, planned around ducted AC and sprinklers. Free 3D design and quote.',
+    subTitle: 'Layered ceilings for large premium apartments, planned around ducted AC, sprinklers and big living rooms.',
+    introTitle: 'Premium apartments, high standards',
+    intro: [
+      'Homes on Golf Course Road are mostly large, premium apartments with big living rooms, high ceilings and ducted AC. A false ceiling here has to look refined and work around a lot of services: AC ducts and grilles, sprinkler heads and smoke detectors.',
+      'We have done false ceiling and wardrobes for a 3 BHK at DLF Park Place on Golf Course Road. We plan every duct, grille and service panel in the 3D design, use branded materials named in your quote and keep the lines clean.',
+    ],
+    works: [
+      ['Layered gypsum with a cove', 'Two levels with hidden LED light suit the big living rooms here.'],
+      ['Ducted AC planned in', 'Supply and return grilles placed in the ceiling line, with service access.'],
+      ['Sprinklers & detectors', 'Ceiling height and cut-outs planned around fire safety fittings.'],
+      ['Chandelier points', 'A strong hook fixed to the slab over the dining and living areas.'],
+      ['Branded materials', 'Board and channel brands written in your quote.'],
+      ['Clean, quiet work', 'Dry board work and cleaning planned around society rules.'],
+    ],
+    ideas: [
+      ['Grand living room', 'Layered cove ceiling with spots over the seating and a chandelier over the centre table.'],
+      ['Master suite', 'Soft cove with a wooden strip over the bed.'],
+      ['Formal dining', 'A raised panel centred over a large table, with a pendant point.'],
+      ['Entrance lobby', 'A recessed panel with warm spots to welcome guests.'],
+    ],
+    do: ['AC duct and grille positions with your AC vendor', 'Sprinkler and smoke detector positions', 'Lift booking and working hours with the society'],
+    avoid: ['Closing the ceiling before the AC is tested', 'Blocking access to duct dampers and valves', 'Too many levels that fight the room height'],
+    photos: [['livingCoveCeiling', 'Layered cove ceiling in a living room'], ['diningPendant', 'Recessed dining ceiling with pendant'], ['plumBedroom', 'Master bedroom with soft cove light']],
+    nearby: ['golf-course-extension-road', 'dlf-phase-1-5', 'sector-56'],
+    faqs: [
+      { q: 'Have you done false ceiling work on Golf Course Road?', a: 'Yes. We have done false ceiling and wardrobes for a 3 BHK at DLF Park Place on Golf Course Road.' },
+      { q: 'Can a false ceiling work with ducted AC?', a: 'Yes. We plan the duct route, supply and return grilles and service panels with your AC vendor before the ceiling is closed.' },
+      { q: 'Which design suits a large living room here?', a: 'A layered gypsum ceiling with a hidden cove, spot lights over the seating and a chandelier point over the centre table.' },
+      { q: 'Do you follow society rules for work timings?', a: 'Yes. We plan working hours, lift booking and debris removal with your society before work starts.' },
+    ],
+  }),
+  build('golf-course-extension-road', {
+    hero: 'livingCoveCeiling',
+    description: 'False ceiling on Golf Course Extension Road: cove ceilings for new high-rise flats, planned with electrical and AC before kitchens go in. Free 3D design.',
+    subTitle: 'New high-rise flats: plan the ceiling with the electrical and AC, before kitchens and wardrobes go in.',
+    introTitle: 'The best time is right after possession',
+    intro: [
+      'Golf Course Extension Road has many newer high-rise societies, and a lot of owners here have just taken possession. That is the best time for a false ceiling: no furniture to move and the electrical plan is still open.',
+      'We plan the whole flat in one 3D design, so the ceiling, lights, AC, kitchen and wardrobes fit together, and we do the work in the right order: electrical and AC piping first, then the ceiling, then the modular furniture.',
+    ],
+    works: [
+      ['One plan for the flat', 'Ceiling, lights and furniture planned together in 3D.'],
+      ['Right order of work', 'Electrical and AC piping first, ceiling next, furniture last.'],
+      ['Cove in every room', 'Clean peripheral coves with warm LED in living and bedrooms.'],
+      ['Split AC pipes hidden', 'AC pipes and drain lines routed above the ceiling.'],
+      ['Balcony ceilings', 'PVC or wood-look panels on balconies facing sun and rain.'],
+      ['Move-in timeline', 'A written timeline that works back from your move-in date.'],
+    ],
+    ideas: [
+      ['Living + dining', 'One cove that runs through the hall, with a separate panel over the dining table.'],
+      ['Bedrooms', 'Simple coves with the AC kept in the ceiling line.'],
+      ['Kids room', 'A playful shape on a simple base.'],
+      ['Balcony', 'Wood-look PVC with warm evening lights.'],
+    ],
+    do: ['Electrical and AC piping before the ceiling', 'Light points marked on the 3D design', 'Society rules for new-possession work'],
+    avoid: ['Fitting the kitchen and wardrobes before the ceiling', 'Leaving AC pipe routes undecided', 'Using standard board on open balconies'],
+    photos: [['livingRoundCeiling', 'Round layered ceiling over the living room'], ['kidsRoomJungle', 'Kids room with soft lighting'], ['openPlanLiving', 'Open-plan living and dining']],
+    nearby: ['golf-course-road', 'sohna-road', 'sector-56'],
+    faqs: [
+      { q: 'When should I do the false ceiling in a new flat?', a: 'After electrical and AC piping, and before the modular kitchen and wardrobes are fitted.' },
+      { q: 'Can you do the whole flat together?', a: 'Yes. We plan the ceiling, lights, kitchen and wardrobes in one 3D design and do the work in the right order.' },
+      { q: 'What should go on the balcony ceiling?', a: 'PVC or wood-look panels that handle sun and rain, with warm lights for the evening.' },
+      { q: 'How long does it take for a full flat?', a: 'A typical home of up to about 1,000 sq. ft. of ceiling takes around 7 working days after design approval.' },
+    ],
+  }),
+  build('sohna-road', {
+    hero: 'livingSofa',
+    description: 'False ceiling in Sohna Road, Gurgaon: for older flats and new towers, with an itemised quote room by room. We have done a full home interior on Sohna Road.',
+    subTitle: 'From established apartments to new towers: room-by-room plans and an itemised quote.',
+    introTitle: 'Old flats and new towers, one clear plan',
+    intro: [
+      'Sohna Road has a wide mix of societies, from established apartments to brand-new towers. In older flats, a new ceiling with better lighting is often the quickest way to make the home feel new; in new towers it is part of the first fit-out.',
+      'We have done a complete home interior on Sohna Road. We give you an itemised quote room by room, so you can decide what to do now and what can wait.',
+    ],
+    works: [
+      ['Room-by-room quote', 'Each room priced separately, so you can do it in stages.'],
+      ['Refresh older flats', 'New coves and lights over old plaster ceilings, without a long renovation.'],
+      ['New-tower fit-outs', 'Ceiling planned with electrical and AC from day one.'],
+      ['Hide old wiring', 'Surface wiring and pipes moved above the new ceiling.'],
+      ['Work while you live there', 'Room-by-room work so the family can stay at home.'],
+      ['Written warranty', '10-year anti-crack warranty on our ceiling work.'],
+    ],
+    ideas: [
+      ['Living room refresh', 'A peripheral cove and new spots in place of old tube lights.'],
+      ['Bedroom', 'A soft cove and hidden AC pipes.'],
+      ['Dining', 'A raised panel with a pendant point.'],
+      ['Kitchen', 'Moisture-resistant gypsum or PVC with bright counter light.'],
+    ],
+    do: ['Which rooms to do now and which later', 'Moving old wiring above the ceiling', 'Keeping one room free to live in during the work'],
+    avoid: ['Fixing a new ceiling under a leaking slab', 'Mixing old and new light colours', 'Skipping the written warranty'],
+    photos: [['livingTvWallWide', 'Backlit TV wall under a cove ceiling'], ['diningOpenKitchen', 'Dining ceiling with cluster pendant'], ['guestRoom', 'Simple ceiling in a guest room']],
+    nearby: ['golf-course-extension-road', 'sector-56', 'sector-57'],
+    faqs: [
+      { q: 'Have you worked on Sohna Road?', a: 'Yes. We have done a complete home interior on Sohna Road.' },
+      { q: 'Can I do the ceiling one room at a time?', a: 'Yes. The quote is itemised room by room, so you can do it in stages and keep living at home.' },
+      { q: 'Can a new false ceiling go under an old POP ceiling?', a: 'Yes, after checking the old ceiling and the slab for leaks. Any seepage is fixed first.' },
+      { q: 'Can you hide old surface wiring?', a: 'Yes. Wiring and pipes are moved above the new ceiling and the lights are rewired.' },
+    ],
+  }),
+  build('dwarka-expressway', {
+    hero: 'openPlanLiving',
+    description: 'False ceiling in Dwarka Expressway, Gurgaon: for bare new-possession flats, planned with lighting, AC, kitchen and wardrobes in one 3D design. Free quote.',
+    subTitle: 'From bare flat to move-in ready: ceiling, lights and AC planned together with your furniture.',
+    introTitle: 'Bare flat to move-in ready',
+    intro: [
+      'Dwarka Expressway is one of the busiest new-possession areas in Gurugram, with many bare flats waiting for their first interiors. The false ceiling is one of the first jobs, because the lights, AC and furniture all depend on it.',
+      'We plan false ceiling, lighting, modular kitchen and wardrobes together, so you move from bare walls to a finished home with one team and one timeline.',
+    ],
+    works: [
+      ['Lighting plan first', 'Every light and switch marked before the ceiling starts.'],
+      ['AC routes decided', 'Split AC pipes and drain lines hidden above the ceiling.'],
+      ['Clean coves', 'Simple peripheral coves that suit compact and mid-size rooms.'],
+      ['One team, one timeline', 'Ceiling, kitchen and wardrobes in the right order.'],
+      ['Balcony-ready', 'PVC or wood-look panels for open balconies.'],
+      ['Budget planned', 'An itemised quote so you can plan the full flat within budget.'],
+    ],
+    ideas: [
+      ['Compact living room', 'A slim cove that keeps the centre high.'],
+      ['Bedrooms', 'Cove with the AC pipe route hidden.'],
+      ['Open kitchen', 'Moisture-resistant gypsum or PVC continuing from the hall.'],
+      ['Balcony', 'Wood-look PVC with warm lights.'],
+    ],
+    do: ['Light and switch positions before work', 'AC pipe routes with your AC installer', 'Ceiling before kitchen and wardrobes'],
+    avoid: ['Heavy multi-level designs in compact rooms', 'Starting furniture before the ceiling', 'No written timeline'],
+    photos: [['livingFlowerCeiling', 'Shaped ceiling panel with cove light'], ['kitchenLOpen', 'Open kitchen with a clean flat ceiling'], ['parentsBedroom', 'Bedroom with wooden ceiling panels']],
+    nearby: ['new-gurgaon', 'golf-course-extension-road', 'sector-57'],
+    faqs: [
+      { q: 'What should be done first in a bare flat?', a: 'Electrical and AC piping, then the false ceiling, then the modular kitchen and wardrobes.' },
+      { q: 'Which ceiling suits compact rooms?', a: 'A slim peripheral cove that keeps the centre high, so the room does not feel low.' },
+      { q: 'Can you plan the full flat with the ceiling?', a: 'Yes. We plan false ceiling, lighting, kitchen and wardrobes in one 3D design.' },
+      { q: 'Do you handle society rules for new possession?', a: 'Yes. We plan working hours, lift booking and debris removal with your society.' },
+    ],
+  }),
+  build('new-gurgaon', {
+    hero: 'livingArchway',
+    description: 'False ceiling in New Gurgaon (sectors along NH-48 and Dwarka Expressway): simple, budget-smart cove ceilings for first homes. Free 3D design and quote.',
+    subTitle: 'First flat? A clean, budget-smart ceiling with the right lights, planned in 3D.',
+    introTitle: 'A smart ceiling for your first home',
+    intro: [
+      'New Gurgaon covers the newer sectors along NH-48 and the Dwarka Expressway side, where many families are moving into their first flat. Here the goal is a ceiling that looks good and fits the budget.',
+      'We show you which rooms need a designed ceiling and where a simple cove or just good lights is enough, with a clear 3D design and an itemised quote before any work starts.',
+    ],
+    works: [
+      ['Spend where it shows', 'A designed ceiling in the living room, simple coves elsewhere.'],
+      ['Itemised quote', 'Room by room, so you can choose what to do now.'],
+      ['Good lights, fewer levels', 'The right lights matter more than many ceiling levels.'],
+      ['Hidden AC pipes', 'Split AC lines kept above the ceiling.'],
+      ['Clean work', 'Dry gypsum work that is quick and low on dust.'],
+      ['Warranty', 'A written 10-year anti-crack warranty.'],
+    ],
+    ideas: [
+      ['Living room', 'One cove with spots and a centre light point.'],
+      ['Bedrooms', 'A slim cove or just a border with warm lights.'],
+      ['Kids room', 'A simple base you can add a feature to later.'],
+      ['Kitchen', 'A flat moisture-resistant ceiling with bright light.'],
+    ],
+    do: ['Which rooms get a designed ceiling', 'Light points before the ceiling', 'A written, itemised quote'],
+    avoid: ['Multi-level designs everywhere', 'Cheap channels that sag', 'Quotes without finishing'],
+    photos: [['livingRoundCeiling', 'Round ceiling over the living area'], ['kidsBedroomBlue', 'Kids room with a sun-shaped ceiling'], ['galleyKitchen', 'Parallel kitchen with a flat ceiling']],
+    nearby: ['dwarka-expressway', 'sector-57', 'sohna-road'],
+    faqs: [
+      { q: 'Which rooms really need a false ceiling?', a: 'The living room gains the most. Bedrooms can have a simple cove or border, and kitchens a flat moisture-resistant ceiling.' },
+      { q: 'Can I add a ceiling feature later?', a: 'Yes. A simple base ceiling now can take a feature panel later without redoing the room.' },
+      { q: 'How do I keep the cost in control?', a: 'Use designed ceilings only where they show, keep levels simple and get an itemised quote room by room.' },
+      { q: 'Is gypsum good for new flats?', a: 'Yes. It is quick, clean and gives an even finish, which makes it the best default for new flats.' },
+    ],
+  }),
+  build('dlf-phase-1-5', {
+    hero: 'plumBedroom',
+    description: 'False ceiling in DLF Phase 1–5, Gurgaon: ceilings that hide beams in builder floors, and layered designs for Phase 5 apartments. Free 3D design and quote.',
+    subTitle: 'Builder floors with beams and premium Phase 5 apartments: ceilings that fit each home.',
+    introTitle: 'Builder floors and high-rises, two different jobs',
+    intro: [
+      'DLF Phases 1 to 5 range from independent builder floors in the older phases to premium high-rise apartments in Phase 5. Builder floors often have beams and lower ceilings; Phase 5 apartments have bigger rooms and ducted services.',
+      'For builder floors we use peripheral ceilings that hide the beams and wiring but keep the centre high. For apartments we design layered ceilings around the AC and sprinklers.',
+    ],
+    works: [
+      ['Hide the beams', 'A peripheral ceiling that runs along the beams and keeps the centre high.'],
+      ['Rewire old floors', 'New wiring and light points above the ceiling during a refresh.'],
+      ['Layered for Phase 5', 'Cove ceilings with spots for large apartment living rooms.'],
+      ['Ducted AC planned', 'Grilles and service panels in the ceiling line.'],
+      ['Work in stages', 'Room-by-room work in lived-in homes.'],
+      ['Written warranty', '10-year anti-crack warranty.'],
+    ],
+    ideas: [
+      ['Builder floor living', 'Peripheral ceiling over the beams with spots and cove.'],
+      ['Bedroom with a beam', 'A ceiling band that turns the beam into a feature.'],
+      ['Phase 5 living room', 'Layered cove with chandelier point.'],
+      ['Dining', 'A raised panel over the table.'],
+    ],
+    do: ['Beam positions and depths at the site visit', 'Old wiring and leak check', 'AC and sprinkler positions in apartments'],
+    avoid: ['A full drop in a room with beams and a low ceiling', 'New ceiling under a leaking slab', 'Lights that cast beam shadows'],
+    photos: [['livingTvWall', 'Layered ceiling with chandelier'], ['diningCrockery', 'Dining area with a crockery unit'], ['masterBedroomRound', 'Round cove ceiling in a bedroom']],
+    nearby: ['golf-course-road', 'mg-road', 'sector-56'],
+    faqs: [
+      { q: 'Can a false ceiling hide beams in a builder floor?', a: 'Yes. A peripheral ceiling runs along the beams and hides them with the wiring, while the centre of the room stays high.' },
+      { q: 'My builder floor has a low ceiling. Is a false ceiling still possible?', a: 'Yes, keep it slim: a narrow border with cove light instead of a full drop.' },
+      { q: 'Can you rewire while doing the ceiling?', a: 'Yes. A ceiling refresh is the best time to move and renew wiring and light points.' },
+      { q: 'Do you work in Phase 5 high-rises?', a: 'Yes. We plan layered ceilings around ducted AC and sprinklers and follow society rules.' },
+    ],
+  }),
+  build('south-city', {
+    hero: 'parentsBedroom',
+    description: 'False ceiling in South City I & II, Gurgaon: better lighting and beam-friendly ceilings for builder floors and independent homes, room by room. Free quote.',
+    subTitle: 'Builder floors and independent homes: better light and smarter ceilings, one room at a time.',
+    introTitle: 'Older layouts, better light',
+    intro: [
+      'South City I and II are established neighbourhoods with many builder floors and independent homes. Older layouts here often have dark corners, beams and old wiring, and a new ceiling with better lighting changes the whole feel.',
+      'We redesign room by room, so you can keep living at home while the work goes on.',
+    ],
+    works: [
+      ['Brighter rooms', 'Cove plus spots to light the dark corners of older layouts.'],
+      ['Beams hidden', 'Peripheral ceilings along the beams.'],
+      ['Room by room', 'Work in stages while the family lives at home.'],
+      ['New wiring', 'Old wiring renewed above the ceiling.'],
+      ['Leak check first', 'Slab and terrace checked before a new ceiling goes up.'],
+      ['Warranty', 'A written 10-year anti-crack warranty.'],
+    ],
+    ideas: [
+      ['Drawing room', 'A layered cove with spots for an older, larger room.'],
+      ['Bedroom', 'A soft cove and hidden AC pipes.'],
+      ['Top floor', 'A ceiling with an air gap that keeps a little heat out.'],
+      ['Puja corner', 'A small recessed panel with warm light.'],
+    ],
+    do: ['Leak and seepage check of the slab', 'Which room to do first', 'Old wiring replacement'],
+    avoid: ['A new ceiling under a damp slab', 'Very heavy designs in low rooms', 'Leaving old wiring in place'],
+    photos: [['livingSofa', 'Gypsum ceiling with chandelier'], ['guestRoom', 'Simple ceiling in a guest room'], ['diningToKitchen', 'Dining opening into the kitchen']],
+    nearby: ['sector-56', 'sohna-road', 'mg-road'],
+    faqs: [
+      { q: 'Can you do the ceiling while we live at home?', a: 'Yes. We work room by room, so the family can keep using the rest of the house.' },
+      { q: 'Our top floor gets very hot. Will a false ceiling help?', a: 'The air gap above a false ceiling helps keep a little heat out; insulation above the board helps more and can be added.' },
+      { q: 'Can the beams be hidden?', a: 'Yes, with a peripheral ceiling that runs along the beams.' },
+      { q: 'Do you check for leaks first?', a: 'Yes. Any slab seepage must be fixed before the new ceiling goes up.' },
+    ],
+  }),
+  build('sector-56', {
+    hero: 'livingRoundCeiling',
+    description: 'False ceiling in Sector 56, Gurgaon: refresh 10–20 year old society flats with new coves and lights, planned around society rules. Free 3D design and quote.',
+    subTitle: 'Society flats that are 10–20 years old: new coves and lights that make them feel new.',
+    introTitle: 'Make an older flat feel new',
+    intro: [
+      'Sector 56 has group housing societies and plotted homes close to Golf Course Road. Many flats here are 10 to 20 years old, with tube lights, old wiring and plain ceilings.',
+      'A new false ceiling with modern lights is one of the quickest ways to refresh them. We plan the work around your society rules and do it room by room.',
+    ],
+    works: [
+      ['Replace old lights', 'Cove and spots in place of tube lights.'],
+      ['Renew wiring', 'Old wiring moved above the new ceiling.'],
+      ['Society-friendly work', 'Working hours, lift use and debris planned with the society.'],
+      ['Room by room', 'Live at home while the work goes on.'],
+      ['Even finish', 'Gypsum boards for a smooth, uniform ceiling.'],
+      ['Warranty', '10-year anti-crack warranty.'],
+    ],
+    ideas: [
+      ['Living room', 'A peripheral cove with spots.'],
+      ['Bedroom', 'A soft cove with the AC pipe hidden.'],
+      ['Kitchen refresh', 'Moisture-resistant ceiling with bright counter light.'],
+      ['Dining', 'A panel with a pendant over the table.'],
+    ],
+    do: ['Society permissions and timings', 'Old wiring and light points', 'Order of rooms'],
+    avoid: ['Working outside society hours', 'Leaving old wiring in the walls', 'No dust control in a lived-in flat'],
+    photos: [['livingTvWallWide', 'Backlit TV wall under a cove ceiling'], ['plumBedroom', 'Bedroom with a soft cove'], ['uShapeKitchen', 'Kitchen with recessed lights']],
+    nearby: ['golf-course-road', 'sector-57', 'south-city'],
+    faqs: [
+      { q: 'Is a false ceiling worth it in an older flat?', a: 'Yes. New coves and lights, with old wiring hidden above the ceiling, make an older flat feel new without a long renovation.' },
+      { q: 'Do you follow society rules?', a: 'Yes. We plan working hours, lift use and debris removal with your society before work starts.' },
+      { q: 'Can the work be done room by room?', a: 'Yes, so you can keep living at home.' },
+      { q: 'Will there be a lot of dust?', a: 'Gypsum board work is mostly dry and low on dust; we cover furniture and clean up after each room.' },
+    ],
+  }),
+  build('sector-57', {
+    hero: 'diningPendant',
+    description: 'False ceiling in Sector 57, Gurgaon: open, bright ceilings for apartments and builder floors near Golf Course Road and Sohna Road. Free 3D design and quote.',
+    subTitle: 'Apartments and builder floors: ceilings that make older layouts feel open and bright.',
+    introTitle: 'Open and bright, not heavy',
+    intro: [
+      'Sector 57 has a mix of apartments and builder floors near Golf Course Road and Sohna Road. Many layouts here feel closed or dark, and a heavy ceiling would make it worse.',
+      'We design light, open ceilings: slim coves, well-placed spots and simple panels that make rooms feel bigger and brighter.',
+    ],
+    works: [
+      ['Slim coves', 'Keep the centre high so rooms feel bigger.'],
+      ['Light in the right places', 'Spots placed to brighten dark corners.'],
+      ['Beam-friendly', 'Peripheral ceilings in builder floors with beams.'],
+      ['Zoned hall', 'Different panels for living and dining.'],
+      ['Clean dry work', 'Gypsum boards with low dust.'],
+      ['Warranty', '10-year anti-crack warranty.'],
+    ],
+    ideas: [
+      ['Living + dining hall', 'One slim cove with a dining panel.'],
+      ['Bedrooms', 'A narrow border with warm light.'],
+      ['Builder floor', 'Peripheral ceiling over the beams.'],
+      ['Balcony', 'PVC panels with warm lights.'],
+    ],
+    do: ['Room height at the site visit', 'Where the dark corners are', 'Beam positions in builder floors'],
+    avoid: ['Deep drops in low rooms', 'Too many levels', 'Cool white light everywhere'],
+    photos: [['livingCoveCeiling', 'Cove-lit living room ceiling'], ['kidsRoomJungle', 'Kids room with soft light'], ['diningOpenKitchen', 'Dining ceiling with cluster pendant']],
+    nearby: ['sector-56', 'sohna-road', 'south-city'],
+    faqs: [
+      { q: 'Will a false ceiling make my room look smaller?', a: 'Not if it is slim. A narrow peripheral cove keeps the centre high and the light makes the room feel bigger.' },
+      { q: 'Which design suits builder floors here?', a: 'A peripheral ceiling that hides the beams and keeps the centre high.' },
+      { q: 'Can you zone a living and dining hall?', a: 'Yes, with one cove through the hall and a separate panel over the dining table.' },
+      { q: 'Which light colour is best?', a: 'Warm white for living rooms and bedrooms, neutral white over kitchen counters and study tables.' },
+    ],
+  }),
+  build('mg-road', {
+    hero: 'swingLoungeAlt',
+    description: 'False ceiling on MG Road, Gurgaon: a quick refresh for older apartments and builder floors with new coves, lights and wiring. Free 3D design and quote.',
+    subTitle: 'Established apartments and builder floors: a quick ceiling and lighting refresh.',
+    introTitle: 'A refresh without a long renovation',
+    intro: [
+      'MG Road is one of Gurugram\'s oldest and best-connected stretches, with established apartments and builder floors close to the metro and malls. Homes here often need a refresh to match how families live today.',
+      'We have done a complete home interior on MG Road. A new false ceiling with modern lighting, done room by room, is one of the quickest ways to make these homes feel new.',
+    ],
+    works: [
+      ['Quick refresh', 'New coves and lights over old ceilings.'],
+      ['Old wiring renewed', 'Wiring moved above the ceiling and renewed.'],
+      ['Room by room', 'Stay at home while the work goes on.'],
+      ['Beam-friendly', 'Peripheral ceilings in builder floors.'],
+      ['Itemised quote', 'Each room priced separately.'],
+      ['Warranty', '10-year anti-crack warranty.'],
+    ],
+    ideas: [
+      ['Living room', 'A cove with spots in place of old fittings.'],
+      ['Bedroom', 'A soft cove and hidden AC pipe.'],
+      ['Dining', 'A panel with a pendant point.'],
+      ['Kitchen', 'A moisture-resistant ceiling with bright light.'],
+    ],
+    do: ['Old wiring check', 'Leak check of the slab', 'Order of rooms'],
+    avoid: ['A new ceiling over damp patches', 'Keeping old wiring', 'Very heavy designs in older rooms'],
+    photos: [['livingArchway', 'Warm living room through a wooden arch'], ['masterBedroomRound', 'Bedroom with round cove ceiling'], ['lShapeKitchenFridge', 'L-shaped kitchen with a flat ceiling']],
+    nearby: ['dlf-phase-1-5', 'south-city', 'sector-56'],
+    faqs: [
+      { q: 'Have you worked on MG Road?', a: 'Yes. We have done a complete home interior on MG Road.' },
+      { q: 'Can the ceiling be refreshed without breaking the old one?', a: 'Often yes: a new gypsum ceiling can go under the old one after checking it and the slab for leaks.' },
+      { q: 'Can you do it room by room?', a: 'Yes, with an itemised quote for each room.' },
+      { q: 'Will you replace old wiring?', a: 'Yes. A ceiling refresh is the best time to renew wiring and light points.' },
+    ],
+  }),
+];
+
+export const findCeilingArea = (slug) => ceilingAreas.find((a) => a.areaSlug === slug);

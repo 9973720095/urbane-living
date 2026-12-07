@@ -30,6 +30,7 @@ import NotFoundPage from './pages/NotFoundPage';
 import LocalServicePage from './pages/LocalServicePage';
 import CeilingLandingPage from './pages/CeilingLandingPage';
 import { ceilingPages } from './data/ceilingPages';
+import CeilingAreaRoute from './pages/CeilingAreaRoute';
 import AreasPage from './pages/AreasPage';
 import LocalityPage from './pages/LocalityPage';
 import { localServices } from './data/localSeo';
@@ -328,6 +329,7 @@ function App() {
           ))}
 
           {/* False ceiling landing pages: /gypsum-false-ceiling, /pop-false-ceiling ... (data/ceilingPages.js) */}
+          <Route path="/false-ceiling/gurgaon/:area" element={<CeilingAreaRoute onOpenForm={handleOpen} />} />
           {ceilingPages.map((p) => (
             <Route key={p.slug} path={`/${p.slug}`} element={<CeilingLandingPage page={p} onOpenForm={handleOpen} />} />
           ))}

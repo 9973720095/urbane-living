@@ -13,6 +13,8 @@ import NotFoundPage from './NotFoundPage';
 import { brand, contact, siteUrl } from '../data/siteData';
 import { localServices, localCities, localProcess, findLocalService, findLocalCity, findServiceCityContent } from '../data/localSeo';
 import CustomSections from '../components/CustomSections';
+import { ceilingAreas } from '../data/ceilingAreas';
+import { ceilingPages, ceilingLinkLabel } from '../data/ceilingPages';
 
 const btnRed =
   'inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-brand-red px-7 text-[15px] font-semibold text-white no-underline shadow-cta transition hover:bg-brand-red-dark';
@@ -241,13 +243,36 @@ export default function LocalServicePage({ serviceSlug, onOpenForm }) {
           <span className={tag}>AREAS WE COVER</span>
           <h2 className={h2}>{service.name} across {city.name}</h2>
           <ul className="m-0 mx-auto mt-6 flex max-w-[900px] list-none flex-wrap justify-center gap-2 p-0">
-            {city.localities.map((l) => (
-              <li key={l} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-gray-200 bg-white px-3.5 py-1.5 text-sm text-brand-navy">
-                <EnvironmentOutlined className="text-brand-red" /> {l}
-              </li>
-            ))}
+            {city.localities.map((l) => {
+              const areaPage = service.slug === 'false-ceiling' && city.slug === 'gurgaon' && ceilingAreas.find((a) => a.areaName.replace('–', '-').toLowerCase() === l.replace('–', '-').toLowerCase());
+              return areaPage ? (
+                <li key={l}>
+                  <Link to={areaPage.path} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-gray-200 bg-white px-3.5 py-1.5 text-sm font-medium text-brand-navy no-underline transition hover:border-brand-red hover:text-brand-red">
+                    <EnvironmentOutlined className="text-brand-red" /> False ceiling in {l}
+                  </Link>
+                </li>
+              ) : (
+                <li key={l} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-gray-200 bg-white px-3.5 py-1.5 text-sm text-brand-navy">
+                  <EnvironmentOutlined className="text-brand-red" /> {l}
+                </li>
+              );
+            })}
           </ul>
           <p className="m-0 mt-4 text-sm text-gray-500">Not in the list? We likely cover your society too. Just ask.</p>
+          {service.slug === 'false-ceiling' && (
+            <>
+              <h3 className="m-0 mt-8 text-lg font-semibold text-brand-navy">False ceiling by type and room</h3>
+              <ul className="m-0 mx-auto mt-4 flex max-w-[1000px] list-none flex-wrap justify-center gap-2 p-0">
+                {ceilingPages.map((p) => (
+                  <li key={p.slug}>
+                    <Link to={`/${p.slug}`} className="inline-flex items-center gap-1.5 rounded-full bg-brand-navy px-4 py-2 text-sm font-medium text-white no-underline transition hover:bg-brand-red">
+                      {ceilingLinkLabel(p)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       </section>
 
