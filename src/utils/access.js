@@ -16,11 +16,23 @@ const fallback = (email) => {
 };
 
 // user = a Firebase user (admin login or estimate login)
-export const fetchAccess = async (user, { timeout = 70000 } = {}) => {
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export const fetchAccess = async (user, { timeout = 70000, tries = 3 } = {}) => {
   if (!user) return null;
   try {
     const token = await user.getIdToken();
-    const res = await axios.get(`${API_BASE_URL}/api/admin/me`, { headers: { Authorization: `Bearer ${token}` }, timeout });
+    let res;
+    // the server (Render free plan) can take up to a minute to wake up: try again before giving up
+    for (let i = 0; i < tries; i += 1) {
+      try {
+        res = await axios.get(`${API_BASE_URL}/api/admin/me`, { headers: { Authorization: `Bearer ${token}` }, timeout }); // eslint-disable-line no-await-in-loop
+        break;
+      } catch (e) {
+        if (e.response || i === tries - 1) throw e; // a real answer (401/403/404) or last try
+        await wait(3000); // eslint-disable-line no-await-in-loop
+      }
+    }
     const a = res.data || {};
     // Settings not set up yet: the backend uses its own short list; also honour the estimate list here
     if (!a.configured && !a.super && ESTIMATE_EMAILS.includes(String(a.email || '').toLowerCase()) && !(a.permissions || []).includes('estimate')) {

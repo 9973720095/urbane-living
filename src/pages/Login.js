@@ -44,7 +44,9 @@ const Login = () => {
       } else {
         // not an admin: sign out so another Google account can be picked next time
         await signOut(auth);
-        message.error(access && access.permissions.includes('estimate')
+        message.error(access && access.offline && !access.permissions.length
+          ? 'Could not reach the server to check your access. Please try again in a minute.'
+          : access && access.permissions.includes('estimate')
           ? `${userEmail} can use only the estimate page: urbaneliving.in/estimate`
           : `Access Denied! ${userEmail} is not allowed. Ask the admin to add you in Settings.`, 6);
       }

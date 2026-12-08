@@ -44,6 +44,11 @@ const EstimatePage = () => {
       const access = await fetchAccess(u);
       if (can(access, "estimate")) {
         setUser(u);
+      } else if (access && access.offline) {
+        // server not reachable: say so, do not call it a permission problem
+        message.error("Could not reach the server to check your access. Please check your internet and try again in a minute.", 8);
+        signOut(auth);
+        setUser(null);
       } else {
         message.error(`Access Denied: ${u.email} has no Estimate permission. Ask the admin to allow it in Settings.`, 6);
         signOut(auth);
