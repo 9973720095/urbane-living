@@ -6,7 +6,8 @@
 // No extra npm package: plain https.
 const express = require('express');
 const https = require('https');
-const { requireAdmin } = require('../adminAuth');
+const { requirePermission } = require('../adminAuth');
+const requireAdmin = requirePermission('images'); // Admin -> Settings: 'images' permission
 
 const router = express.Router();
 

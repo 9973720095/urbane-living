@@ -1,18 +1,19 @@
 import React, { useState, useEffect } from 'react';
 //... (All your existing imports)
 import { Layout, Menu, Card, Row, Col, Statistic, Table, Button, Modal, Form, Input, Select, message, Popconfirm, Drawer, Space, Tag } from 'antd';
-import { DashboardOutlined, PlusOutlined, LogoutOutlined, SolutionOutlined, MenuOutlined, EditOutlined, HomeOutlined, CoffeeOutlined, LayoutOutlined, BorderInnerOutlined, PictureOutlined, AppstoreAddOutlined, GlobalOutlined, BulbOutlined, InfoCircleOutlined, PhoneOutlined, ToolOutlined, ReadOutlined, EnvironmentOutlined, FormOutlined } from '@ant-design/icons';
+import { DashboardOutlined, PlusOutlined, LogoutOutlined, SolutionOutlined, MenuOutlined, EditOutlined, HomeOutlined, CoffeeOutlined, LayoutOutlined, BorderInnerOutlined, PictureOutlined, AppstoreAddOutlined, GlobalOutlined, SettingOutlined, CalculatorOutlined, BulbOutlined, InfoCircleOutlined, PhoneOutlined, ToolOutlined, ReadOutlined, EnvironmentOutlined, FormOutlined } from '@ant-design/icons';
 import { auth } from '../firebase';
 import { signOut, onAuthStateChanged } from 'firebase/auth'; // Added onAuthStateChanged
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
-import { isAdminEmail } from '../config/admins';
+import { fetchAccess, can } from '../utils/access'; // who may do what: Admin -> Settings
 import '../utils/adminApi'; // sends the admin login token to the backend
 import WebsiteImages from './admin/WebsiteImages'; // change any photo on the website, page / section wise
 import PageSections from './admin/PageSections'; // add new sections to any page, at any position
 import PageTab, { ADMIN_PAGES, findAdminPage } from './admin/PageTab'; // one tab per website page (photos + sections + designs)
+import Settings from './admin/Settings'; // super admin: team and permissions
 
 const { Content, Sider, Header } = Layout;
 
@@ -48,6 +49,7 @@ const AdminDashboard = ({ onFinish }) => {
   const [isBlogModalVisible, setIsBlogModalVisible] = useState(false);
   const [isLeadModalVisible, setIsLeadModalVisible] = useState(false);
   const [activeTab, setActiveTab] = useState('Dashboard');
+  const [access, setAccess] = useState(null); // { email, super, permissions, isAdmin, offline } from /api/admin/me
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [blogContent, setBlogContent] = useState('');
   const [editingBlog, setEditingBlog] = useState(null);
@@ -59,35 +61,40 @@ const AdminDashboard = ({ onFinish }) => {
    ? 'http://localhost:5000'
     : 'https://urbane-living.onrender.com';
 
-  // --- AUTH CHECK (only emails in src/config/admins.js) ---
+  // --- AUTH CHECK: who may open the panel and what they may do (Admin -> Settings, checked by the backend) ---
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (!user || !isAdminEmail(user.email)) { // admin list: src/config/admins.js
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!user) { navigate('/admin-login'); return; }
+      const a = await fetchAccess(user);
+      if (!a || !a.isAdmin) {
+        message.error(a && a.permissions && a.permissions.includes('estimate')
+          ? 'Your account can use only the estimate page.'
+          : `Access denied: ${user.email} is not allowed in the admin panel. Ask the admin to add you in Settings.`, 6);
+        if (a && a.permissions && a.permissions.includes('estimate')) { navigate('/estimate'); return; }
         signOut(auth);
         navigate('/admin-login');
-      } else {
-        fetchData();
+        return;
       }
+      setAccess(a);
+      fetchData(a);
     });
     return () => unsubscribe();
   }, []);
 
-  const fetchData = async () => {
+  // loads only what this person may see; one failing list does not hide the others
+  const fetchData = async (a = access) => {
     setLoading(true);
-    try {
-      const [designRes, leadRes, statRes, blogRes] = await Promise.all([
-        axios.get(`${API_BASE_URL}/api/designs?platform=app`),
-        axios.get(`${API_BASE_URL}/api/leads`),
-        axios.get(`${API_BASE_URL}/api/admin/stats`),
-        axios.get(`${API_BASE_URL}/api/blogs`)
-      ]);
-      setDesigns(designRes.data);
-      setLeads(leadRes.data);
-      setStats(statRes.data);
-      setBlogs(blogRes.data);
-    } catch (err) {
-      console.error("Fetch Error:", err);
-    }
+    const get = (allowed, url) => (allowed ? axios.get(`${API_BASE_URL}${url}`).then((r) => r.data).catch((err) => { console.error('Fetch Error:', url, err.message); return null; }) : Promise.resolve(null));
+    const [designData, leadData, statData, blogData] = await Promise.all([
+      get(can(a, 'designs'), '/api/designs?platform=app'),
+      get(can(a, 'leads'), '/api/leads'),
+      get(true, '/api/admin/stats'),
+      get(can(a, 'blogs'), '/api/blogs'),
+    ]);
+    if (designData) setDesigns(designData);
+    if (leadData) setLeads(leadData);
+    if (statData) setStats(statData);
+    if (blogData) setBlogs(blogData);
     setLoading(false);
   };
 
@@ -200,20 +207,22 @@ const AdminDashboard = ({ onFinish }) => {
       theme="dark"
       selectedKeys={[activeTab]}
       mode="inline"
-      onClick={(e) => { setActiveTab(e.key); setDrawerVisible(false); }}
+      onClick={(e) => { if (e.key !== 'open-estimate' && e.key !== 'Logout') setActiveTab(e.key); setDrawerVisible(false); }}
     >
       <Menu.Item key="Dashboard" icon={<DashboardOutlined />}>Dashboard</Menu.Item>
-      <Menu.Item key="Leads" icon={<SolutionOutlined />}>Leads</Menu.Item>
-      <Menu.Item key="Blogs" icon={<EditOutlined />}>Blogs</Menu.Item>
+      {can(access, 'leads') && <Menu.Item key="Leads" icon={<SolutionOutlined />}>Leads</Menu.Item>}
+      {can(access, 'blogs') && <Menu.Item key="Blogs" icon={<EditOutlined />}>Blogs</Menu.Item>}
       {/* one tab per website page: its photos, extra sections and app designs (admin/PageTab.jsx) */}
-      <Menu.ItemGroup key="pages" title={<span style={{ color: 'rgba(255,255,255,.45)', fontSize: 11, letterSpacing: '.12em' }}>WEBSITE PAGES</span>}>
+      {(can(access, 'images') || can(access, 'sections') || can(access, 'designs')) && <Menu.ItemGroup key="pages" title={<span style={{ color: 'rgba(255,255,255,.45)', fontSize: 11, letterSpacing: '.12em' }}>WEBSITE PAGES</span>}>
         {ADMIN_PAGES.map((p) => (
           <Menu.Item key={p.key} icon={PAGE_ICONS[p.key] || <GlobalOutlined />}>{p.label}</Menu.Item>
         ))}
-      </Menu.ItemGroup>
+      </Menu.ItemGroup>}
       <Menu.ItemGroup key="all" title={<span style={{ color: 'rgba(255,255,255,.45)', fontSize: 11, letterSpacing: '.12em' }}>ALL PAGES</span>}>
-        <Menu.Item key="Website Images" icon={<PictureOutlined />}>All Photos (search)</Menu.Item>
-        <Menu.Item key="Page Sections" icon={<AppstoreAddOutlined />}>All Sections</Menu.Item>
+        {can(access, 'images') && <Menu.Item key="Website Images" icon={<PictureOutlined />}>All Photos (search)</Menu.Item>}
+        {can(access, 'sections') && <Menu.Item key="Page Sections" icon={<AppstoreAddOutlined />}>All Sections</Menu.Item>}
+        {can(access, 'estimate') && <Menu.Item key="open-estimate" icon={<CalculatorOutlined />} onClick={() => window.open('/estimate', '_blank')}>Estimate page ↗</Menu.Item>}
+        {access?.super && <Menu.Item key="Settings" icon={<SettingOutlined />}>Settings</Menu.Item>}
       </Menu.ItemGroup>
       <Menu.Item key="Logout" icon={<LogoutOutlined />} onClick={handleLogout} style={{ color: '#ff4d4f' }}>Logout</Menu.Item>
     </Menu>
@@ -264,7 +273,7 @@ const AdminDashboard = ({ onFinish }) => {
                 <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '600' }}>{findAdminPage(activeTab) ? `${findAdminPage(activeTab).label} page` : activeTab === 'Website Images' ? 'All Photos' : activeTab === 'Page Sections' ? 'All Sections' : activeTab}</h3>
             </div>
             <Space>
-                {['Dashboard', 'Bedroom', 'Living Hall', 'Kitchen', 'Wardrobe'].includes(activeTab) &&
+                {can(access, 'designs') && ['Dashboard', 'Bedroom', 'Living Hall', 'Kitchen', 'Wardrobe'].includes(activeTab) &&
                   <Button type="primary" size="middle" icon={<PlusOutlined />} onClick={() => handleOpenDesignModal()}>Add Design</Button>}
                 {activeTab === 'Blogs' && <Button type="primary" size="middle" icon={<PlusOutlined />} onClick={() => handleOpenBlogModal()}>Create Blog</Button>}
             </Space>
@@ -273,11 +282,20 @@ const AdminDashboard = ({ onFinish }) => {
         <Content style={{ margin: window.innerWidth < 768? '12px' : '24px' }}>
           {activeTab === 'Dashboard' && (
             <>
+              {access && (
+                <Card size="small" style={{ marginBottom: 16 }}>
+                  <div style={{ fontWeight: 600 }}>Hi {access.email}{access.super ? ' (super admin)' : ''}</div>
+                  <div style={{ marginTop: 6 }}>
+                    You can use:{' '}
+                    {(access.super ? ['everything + Settings'] : access.permissions).map((p) => <Tag key={p} color="blue">{p}</Tag>)}
+                  </div>
+                </Card>
+              )}
               <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
-                <Col xs={12} sm={12} md={12}><Card bordered={false} className="stat-card"><Statistic title="Designs" value={stats.totalDesigns} valueStyle={{ color: '#1890ff' }} /></Card></Col>
-                <Col xs={12} sm={12} md={12}><Card bordered={false} className="stat-card"><Statistic title="Leads" value={stats.totalLeads} valueStyle={{ color: '#52c41a' }} /></Card></Col>
+                {can(access, 'designs') && <Col xs={12} sm={12} md={12}><Card bordered={false} className="stat-card"><Statistic title="Designs" value={stats.totalDesigns} valueStyle={{ color: '#1890ff' }} /></Card></Col>}
+                {can(access, 'leads') && <Col xs={12} sm={12} md={12}><Card bordered={false} className="stat-card"><Statistic title="Leads" value={stats.totalLeads} valueStyle={{ color: '#52c41a' }} /></Card></Col>}
               </Row>
-              <Card title="All Designs" styles={{ body: { padding: '8px' } }}>
+              {can(access, 'designs') && <Card title="All Designs" styles={{ body: { padding: '8px' } }}>
                 <Table
                     dataSource={designs}
                     rowKey="_id"
@@ -300,13 +318,19 @@ const AdminDashboard = ({ onFinish }) => {
                         }
                     ]}
                 />
-              </Card>
+              </Card>}
             </>
           )}
 
           {/* website page tabs: Photos | Extra sections | App designs (room pages) */}
+          {access?.offline && (
+            <div style={{ background: '#fff7e6', border: '1px solid #ffd591', borderRadius: 8, padding: '8px 12px', marginBottom: 12, fontSize: 13 }}>
+              The server is waking up, so your permissions come from the backup list for now. Saving may fail until it is awake; refresh in a minute.
+            </div>
+          )}
           {findAdminPage(activeTab) && (
             <PageTab
+              allow={{ images: can(access, 'images'), sections: can(access, 'sections'), designs: can(access, 'designs') }}
               key={activeTab}
               page={findAdminPage(activeTab)}
               apiBase={API_BASE_URL}
@@ -317,10 +341,11 @@ const AdminDashboard = ({ onFinish }) => {
             />
           )}
 
-          {activeTab === 'Website Images' && <WebsiteImages apiBase={API_BASE_URL} onOpenSections={() => setActiveTab('Page Sections')} />}
-          {activeTab === 'Page Sections' && <PageSections apiBase={API_BASE_URL} />}
+          {activeTab === 'Settings' && access?.super && <Settings apiBase={API_BASE_URL} me={access} />}
+          {activeTab === 'Website Images' && can(access, 'images') && <WebsiteImages apiBase={API_BASE_URL} onOpenSections={() => setActiveTab('Page Sections')} />}
+          {activeTab === 'Page Sections' && can(access, 'sections') && <PageSections apiBase={API_BASE_URL} />}
 
-          {activeTab === 'Leads' && (
+          {activeTab === 'Leads' && can(access, 'leads') && (
             <Card title="Customer Leads" styles={{ body: { padding: '8px' } }}>
               <Table
                 dataSource={leads}
@@ -357,7 +382,7 @@ const AdminDashboard = ({ onFinish }) => {
             </Card>
           )}
 
-          {activeTab === 'Blogs' && (
+          {activeTab === 'Blogs' && can(access, 'blogs') && (
             <Card title="All Blogs" styles={{ body: { padding: '8px' } }}>
               <Table
                 dataSource={blogs}

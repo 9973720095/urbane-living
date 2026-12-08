@@ -3,7 +3,8 @@ const mongoose = require('mongoose');
 const router = express.Router();
 const Blog = require('../models/Blog');
 const { uniqueSlug, parseFaq, blogSitemapXml, assignMissingSlugs } = require('../blogSeo');
-const { requireAdmin } = require('../adminAuth'); // add / edit / delete only for admins
+const { requirePermission } = require('../adminAuth');
+const requireAdmin = requirePermission('blogs'); // Admin -> Settings: 'blogs' permission // add / edit / delete only for admins
 
 // Old blogs (saved before slugs existed) get their slug once, on the first request after a restart
 let slugsReady = null;

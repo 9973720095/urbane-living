@@ -2,16 +2,37 @@
 // The admin panel logs in with Google (Firebase). Every admin request sends the Firebase ID token:
 //   Authorization: Bearer <token>
 // This file checks that token with Google's public keys (no extra npm package, no secret needed)
-// and lets the request through only when the email is in the admin list.
+// and lets the request through only when that person has the permission the API needs.
+//
+// WHO MAY DO WHAT is set in Admin -> Settings by a SUPER ADMIN (stored in MongoDB, models/AdminUser.js):
+//   leads, designs, blogs, images, sections  -> parts of the admin panel
+//   estimate                                 -> the /estimate page
+// Super admins (SUPER_ADMINS, default it@urbaneliving.in) can do everything, including Settings.
+// Until the first team member is saved in Settings, the old lists still work (ADMIN_EMAILS below),
+// so nobody is locked out while it is being set up.
 //
 // Settings (Render -> Environment, optional):
-//   ADMIN_EMAILS         comma separated admin emails (default: the list below)
-//   FIREBASE_PROJECT_ID  Firebase project of the admin login (default: urbane-admin)
+//   SUPER_ADMINS             comma separated super admin emails (default: it@urbaneliving.in)
+//   ADMIN_EMAILS             old admin list, used only until Settings has team members
+//   FIREBASE_PROJECT_ID      Firebase project of the admin login (default: urbane-admin)
+//   EXTRA_FIREBASE_PROJECTS  other Firebase projects whose logins are accepted (default: urbane-living-official,
+//                            the login of the estimate page)
 
 const https = require('https');
 const crypto = require('crypto');
 
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'urbane-admin';
+const PROJECTS = [PROJECT_ID, ...String(process.env.EXTRA_FIREBASE_PROJECTS || 'urbane-living-official').split(',')]
+  .map((p) => p.trim())
+  .filter(Boolean);
+
+// Everything a team member can be allowed to do
+const PERMISSIONS = ['leads', 'designs', 'blogs', 'images', 'sections', 'estimate'];
+// permissions that open the admin panel (estimate alone does not)
+const PANEL_PERMISSIONS = ['leads', 'designs', 'blogs', 'images', 'sections'];
+
+const superAdmins = () =>
+  String(process.env.SUPER_ADMINS || 'it@urbaneliving.in').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
 
 // Keep this list the same as src/config/admins.js on the website
 const DEFAULT_ADMINS = [
@@ -74,30 +95,90 @@ const verifyFirebaseToken = async (token, certsLoader = getCerts) => {
   if (!ok) throw new Error('Bad signature');
 
   const now = Math.floor(Date.now() / 1000);
-  if (payload.aud !== PROJECT_ID) throw new Error('Token is for another project');
-  if (payload.iss !== `https://securetoken.google.com/${PROJECT_ID}`) throw new Error('Wrong issuer');
+  if (!PROJECTS.includes(payload.aud)) throw new Error('Token is for another project');
+  if (payload.iss !== `https://securetoken.google.com/${payload.aud}`) throw new Error('Wrong issuer');
   if (!payload.sub) throw new Error('No user');
   if (!(payload.exp > now - 30)) throw new Error('Token expired');
   if (payload.iat > now + 300) throw new Error('Token from the future');
   return payload;
 };
 
-// Express middleware: only logged-in admins pass
-const requireAdmin = async (req, res, next) => {
+// ---------- who may do what ----------
+let AdminUser = null;
+const model = () => {
+  if (!AdminUser) AdminUser = require('./models/AdminUser'); // eslint-disable-line global-require
+  return AdminUser;
+};
+
+// short cache, so every request does not hit the database
+let cache = { at: 0, configured: false, users: new Map() };
+const CACHE_MS = 60 * 1000;
+const clearAccessCache = () => { cache = { at: 0, configured: false, users: new Map() }; };
+
+const loadUsers = async () => {
+  if (Date.now() - cache.at < CACHE_MS) return cache;
+  const rows = await model().find({}, { email: 1, permissions: 1, active: 1, name: 1 }).lean();
+  cache = { at: Date.now(), configured: rows.length > 0, users: new Map(rows.map((r) => [r.email, r])) };
+  return cache;
+};
+
+// { email, super, permissions, isAdmin, configured }
+const getAccess = async (email) => {
+  const e = String(email || '').toLowerCase();
+  if (superAdmins().includes(e)) {
+    return { email: e, super: true, permissions: [...PERMISSIONS, 'settings'], isAdmin: true, configured: true };
+  }
+  const { configured, users } = await loadUsers();
+  let permissions = [];
+  if (configured) {
+    const u = users.get(e);
+    permissions = u && u.active !== false ? (u.permissions || []).filter((p) => PERMISSIONS.includes(p)) : [];
+  } else if (adminEmails().includes(e)) {
+    permissions = [...PERMISSIONS]; // old list, until Settings is set up
+  }
+  return { email: e, super: false, permissions, isAdmin: permissions.some((p) => PANEL_PERMISSIONS.includes(p)), configured };
+};
+
+// reads and checks the login token; sets req.user = { email }
+const readUser = async (req) => {
+  const m = /^Bearer\s+(.+)$/i.exec(req.get('authorization') || '');
+  if (!m) { const err = new Error('Admin login required'); err.status = 401; throw err; }
+  let user;
   try {
-    const m = /^Bearer\s+(.+)$/i.exec(req.get('authorization') || '');
-    if (!m) return res.status(401).json({ error: 'Admin login required' });
-    const user = await verifyFirebaseToken(m[1]);
-    const email = String(user.email || '').toLowerCase();
-    if (!email || user.email_verified === false || !adminEmails().includes(email)) {
-      return res.status(403).json({ error: 'This account is not an admin' });
-    }
-    req.admin = { email };
+    user = await verifyFirebaseToken(m[1]);
+  } catch (e) {
+    const err = new Error('Admin login expired, please log in again'); err.status = 401; throw err;
+  }
+  const email = String(user.email || '').toLowerCase();
+  if (!email || user.email_verified === false) { const err = new Error('This account has no verified email'); err.status = 403; throw err; }
+  return { email, project: user.aud };
+};
+
+// any logged-in Google account (used by /api/admin/me)
+const requireLogin = async (req, res, next) => {
+  try {
+    req.user = await readUser(req);
     return next();
   } catch (err) {
-    return res.status(401).json({ error: 'Admin login expired, please log in again' });
+    return res.status(err.status || 401).json({ error: err.message });
   }
 };
+
+// Express middleware: only people with this permission pass (no permission given = anyone who can open the admin panel)
+const requirePermission = (permission) => async (req, res, next) => {
+  try {
+    const { email } = await readUser(req);
+    const access = await getAccess(email);
+    const ok = permission === 'settings' ? access.super : permission ? access.permissions.includes(permission) : access.isAdmin;
+    if (!ok) return res.status(403).json({ error: permission ? `Your account (${email}) has no "${permission}" permission. Ask the admin to allow it in Settings.` : 'This account is not an admin' });
+    req.admin = { email, access };
+    return next();
+  } catch (err) {
+    return res.status(err.status || 401).json({ error: err.message });
+  }
+};
+
+const requireAdmin = requirePermission(null);
 
 // For tools that use the sheet sync key: x-sync-key = SHEET_SYNC_KEY, or an admin login
 const requireAdminOrSyncKey = (req, res, next) => {
@@ -106,4 +187,24 @@ const requireAdminOrSyncKey = (req, res, next) => {
   return requireAdmin(req, res, next);
 };
 
-module.exports = { requireAdmin, requireAdminOrSyncKey, verifyFirebaseToken, adminEmails };
+// sheet sync key OR an admin login with this permission
+const requirePermissionOrSyncKey = (permission) => (req, res, next) => {
+  const key = process.env.SHEET_SYNC_KEY;
+  if (key && req.get('x-sync-key') === key) return next();
+  return requirePermission(permission)(req, res, next);
+};
+
+module.exports = {
+  requireAdmin,
+  requireAdminOrSyncKey,
+  requirePermission,
+  requirePermissionOrSyncKey,
+  requireLogin,
+  getAccess,
+  clearAccessCache,
+  verifyFirebaseToken,
+  adminEmails,
+  superAdmins,
+  PERMISSIONS,
+  PANEL_PERMISSIONS,
+};

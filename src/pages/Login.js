@@ -4,7 +4,7 @@ import { signInWithPopup, signOut } from 'firebase/auth';
 import { Button, Card, Typography, message } from 'antd';
 import { GoogleOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { isAdminEmail } from '../config/admins';
+import { fetchAccess } from '../utils/access'; // Admin -> Settings decides who may enter
 import { photo } from '../data/media';
 
 const { Title, Text } = Typography;
@@ -29,7 +29,10 @@ const Login = () => {
       const user = result.user;
       const userEmail = user.email?.toLowerCase().trim();
 
-      if (isAdminEmail(userEmail)) {
+      const hide = message.loading('Checking your access…', 0);
+      const access = await fetchAccess(user);
+      hide();
+      if (access && access.isAdmin) {
 
         localStorage.setItem('adminAuth', 'true');
         localStorage.setItem('adminEmail', userEmail);
@@ -41,7 +44,9 @@ const Login = () => {
       } else {
         // not an admin: sign out so another Google account can be picked next time
         await signOut(auth);
-        message.error(`Access Denied! ${userEmail} is not an admin.`);
+        message.error(access && access.permissions.includes('estimate')
+          ? `${userEmail} can use only the estimate page: urbaneliving.in/estimate`
+          : `Access Denied! ${userEmail} is not allowed. Ask the admin to add you in Settings.`, 6);
       }
 
     } catch (error) {

@@ -25,24 +25,27 @@ export const ADMIN_PAGES = [
 ];
 export const findAdminPage = (key) => ADMIN_PAGES.find((p) => p.key === key);
 
-export default function PageTab({ page, apiBase, designsTable, onOpenAllPhotos }) {
-  const items = [
-    {
+// allow = { images, sections, designs }: tabs this person may use (Admin -> Settings)
+export default function PageTab({ page, apiBase, designsTable, onOpenAllPhotos, allow = { images: true, sections: true, designs: true } }) {
+  const items = [];
+  if (allow.images) {
+    items.push({
       key: 'photos',
       label: <span><PictureOutlined /> Photos</span>,
       children: <WebsiteImages key={page.key} apiBase={apiBase} pages={page.images} />,
-    },
-  ];
-  if (page.sections) {
+    });
+  }
+  if (page.sections && allow.sections) {
     items.push({
       key: 'sections',
       label: <span><AppstoreAddOutlined /> Extra sections</span>,
       children: <PageSections key={page.key} apiBase={apiBase} page={page.sections} />,
     });
   }
-  if (designsTable) {
+  if (designsTable && allow.designs) {
     items.push({ key: 'designs', label: <span><TableOutlined /> App designs</span>, children: designsTable });
   }
+  if (!items.length) return <div style={{ padding: 24, color: '#888' }}>You have no permission for this page. Ask the admin (Settings).</div>;
   return (
     <Tabs
       items={items}

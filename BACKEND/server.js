@@ -17,6 +17,7 @@ const googleReviewsRoutes = require('./routes/googleReviewsRoutes'); // live Goo
 const siteImageRoutes = require('./routes/siteImageRoutes'); // Admin -> Website Images
 const pageSectionRoutes = require('./routes/pageSectionRoutes'); // Admin -> Page Sections
 const cloudinaryRoutes = require('./routes/cloudinaryRoutes'); // Admin photo picker: every photo in our Cloudinary
+const adminUserRoutes = require('./routes/adminUserRoutes'); // Admin -> Settings: team and permissions
 
 // Google Sheet sync
 const Blog = require('./models/Blog');
@@ -24,7 +25,7 @@ const Review = require('./models/Review');
 const { startSheetSync, syncAll, getLastSyncResult } = require('./sheetSync');
 const { sendLeadsToSheet, syncAllLeadsToSheet } = require('./leadsToSheet');
 const { nextLeadId, assignMissingLeadIds } = require('./leadId');
-const { requireAdmin, requireAdminOrSyncKey } = require('./adminAuth'); // admin-only APIs (Firebase login token)
+const { requireAdmin, requirePermission, requirePermissionOrSyncKey } = require('./adminAuth'); // admin-only APIs (Firebase login token + permission from Admin -> Settings)
 
 const app = express();
 
@@ -131,6 +132,7 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/google-reviews', googleReviewsRoutes); // live Google reviews (needs GOOGLE_PLACES_API_KEY + GOOGLE_PLACE_ID)
 app.use('/api/site-images', siteImageRoutes); // photos changed from the admin panel (page / section wise)
 app.use('/api/page-sections', pageSectionRoutes); // sections added from the admin panel (any page, any position)
+app.use('/api/admin', adminUserRoutes); // /api/admin/me and team settings
 app.use('/api/cloudinary', cloudinaryRoutes); // admin only: all Cloudinary photos (needs CLOUDINARY_URL in Render)
 
 app.get('/', (req, res) => {
@@ -149,7 +151,7 @@ app.post('/api/save-lead', async (req, res) => {
     }
 });
 
-app.get('/api/leads', requireAdmin, async (req, res) => {
+app.get('/api/leads', requirePermission('leads'), async (req, res) => {
     try {
         const leads = await Lead.find().sort({ date: -1 });
         res.json(leads);
@@ -157,7 +159,7 @@ app.get('/api/leads', requireAdmin, async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
-app.put('/api/leads/:id', requireAdmin, async (req, res) => {
+app.put('/api/leads/:id', requirePermission('leads'), async (req, res) => {
     try {
         const updatedLead = await Lead.findByIdAndUpdate(req.params.id, cleanLead(req.body), { new: true });
         if (updatedLead) sendLeadsToSheet([updatedLead]).catch(err => console.error('Lead -> Sheet failed:', err.message));
@@ -166,7 +168,7 @@ app.put('/api/leads/:id', requireAdmin, async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
-app.delete('/api/leads/:id', requireAdmin, async (req, res) => {
+app.delete('/api/leads/:id', requirePermission('leads'), async (req, res) => {
     try {
         await Lead.findByIdAndDelete(req.params.id);
         res.json({ success: true, message: "🗑️ Lead deleted" });
@@ -176,7 +178,7 @@ app.delete('/api/leads/:id', requireAdmin, async (req, res) => {
 });
 
 // Copy ALL leads to Google Sheet (first time, or to re-sync). Admin login, or header x-sync-key = SHEET_SYNC_KEY
-app.post('/api/leads/sync-sheet', requireAdminOrSyncKey, async (req, res) => {
+app.post('/api/leads/sync-sheet', requirePermissionOrSyncKey('leads'), async (req, res) => {
     try {
         await assignMissingLeadIds(Lead);
         const result = await syncAllLeadsToSheet(Lead);
@@ -206,7 +208,7 @@ app.get('/api/designs', async (req, res) => {
 
 /* ---------- GOOGLE SHEET SYNC APIs ---------- */
 // "Sync Now" (instant sync instead of waiting SHEET_SYNC_MINUTES). Admin login, or header x-sync-key = SHEET_SYNC_KEY
-app.post('/api/sheet-sync', requireAdminOrSyncKey, async (req, res) => {
+app.post('/api/sheet-sync', requirePermissionOrSyncKey('designs'), async (req, res) => {
     try {
         const results = await syncAll({ designs: Design, blogs: Blog, reviews: Review });
         res.json({ message: '✅ Sheet synced', results });
@@ -220,7 +222,7 @@ app.get('/api/sheet-sync/status', requireAdmin, (req, res) => {
     res.json({ last: getLastSyncResult() });
 });
 
-app.post('/api/designs/add', requireAdmin, async (req, res) => {
+app.post('/api/designs/add', requirePermission('designs'), async (req, res) => {
     try {
         const newDesign = new Design(req.body);
         await newDesign.save();
@@ -230,7 +232,7 @@ app.post('/api/designs/add', requireAdmin, async (req, res) => {
     }
 });
 
-app.put('/api/designs/:id', requireAdmin, async (req, res) => {
+app.put('/api/designs/:id', requirePermission('designs'), async (req, res) => {
     try {
         const updatedDesign = await Design.findByIdAndUpdate(req.params.id, req.body, { new: true });
         res.json({ message: "✅ Design updated", data: updatedDesign });
@@ -239,7 +241,7 @@ app.put('/api/designs/:id', requireAdmin, async (req, res) => {
     }
 });
 
-app.delete('/api/designs/:id', requireAdmin, async (req, res) => {
+app.delete('/api/designs/:id', requirePermission('designs'), async (req, res) => {
     try {
         await Design.findByIdAndDelete(req.params.id);
         res.json({ message: "🗑️ Design deleted" });

@@ -3,6 +3,7 @@ import { Button, Input, Space, Modal, List, message, Tag, Spin } from "antd";
 import { DownloadOutlined, PlusOutlined, DeleteOutlined, ArrowUpOutlined, ArrowDownOutlined, SaveOutlined, UnorderedListOutlined, EditOutlined, SearchOutlined, FileAddOutlined } from "@ant-design/icons";
 import { useReactToPrint } from "react-to-print";
 import { initializeApp, getApps } from "firebase/app";
+import { fetchAccess, can } from "../utils/access";
 import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "firebase/auth";
 import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp, runTransaction, getDoc, setDoc } from "firebase/firestore";
 
@@ -24,20 +25,8 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
 
-const ALLOWED_EMAILS = [
-  "digvijay@urbaneliving.in",
-  "abhishek@urbaneliving.in",
-  "vibhooti@urbaneliving.in",
-  "sales1@urbaneliving.in",
-  "accounts@urbaneliving.in",
-  "sales2@urbaneliving.in",
-  "it@urbaneliving.in",
-  "design1@urbaneliving.in",
-  "sales3@urbaneliving.in",
-  "askabhi139@gmail.com",
-  "urbanelivingofficial@gmail.com",
-  "sales4@urbaneliving.in"
-].map(e => e.toLowerCase());
+// Who may open this page is decided in Admin -> Settings ('Estimate page' permission), checked with the backend.
+// The old list is kept in src/config/admins.js (ESTIMATE_EMAILS) as a backup while the server wakes up.
 
 const EstimatePage = () => {
   const [user, setUser] = useState(null);
@@ -49,14 +38,15 @@ const EstimatePage = () => {
   const [loadingData, setLoadingData] = useState(false);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (u) => {
-      if (u && ALLOWED_EMAILS.includes(u.email.toLowerCase())) {
+    const unsub = onAuthStateChanged(auth, async (u) => {
+      if (!u) { setUser(null); setAuthLoading(false); return; }
+      setAuthLoading(true);
+      const access = await fetchAccess(u);
+      if (can(access, "estimate")) {
         setUser(u);
-      } else if (u) {
-        message.error(`Access Denied: ${u.email} not allowed`);
-        signOut(auth);
-        setUser(null);
       } else {
+        message.error(`Access Denied: ${u.email} has no Estimate permission. Ask the admin to allow it in Settings.`, 6);
+        signOut(auth);
         setUser(null);
       }
       setAuthLoading(false);
@@ -66,11 +56,7 @@ const EstimatePage = () => {
 
   const doLogin = async () => {
     try {
-      const res = await signInWithPopup(auth, provider);
-      if (!ALLOWED_EMAILS.includes(res.user.email.toLowerCase())) {
-        message.error("This Email is not authorised");
-        await signOut(auth);
-      }
+      await signInWithPopup(auth, provider); // the access check runs in onAuthStateChanged above
     } catch (e) {
       message.error(e.message);
     }

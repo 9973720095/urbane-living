@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const SiteImage = require('../models/SiteImage');
-const { requireAdmin } = require('../adminAuth');
+const { requirePermission } = require('../adminAuth');
+const requireAdmin = requirePermission('images'); // Admin -> Settings: 'images' permission
 
 // Only our own image hosts are accepted, so nobody can point the site at a random URL
 const ALLOWED = /^https:\/\/res\.cloudinary\.com\/(nzqefovs|diosq0s7w)\/image\/upload\//;

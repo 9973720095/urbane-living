@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const PageSection = require('../models/PageSection');
-const { requireAdmin } = require('../adminAuth');
+const { requirePermission } = require('../adminAuth');
+const requireAdmin = requirePermission('sections'); // Admin -> Settings: 'sections' permission
 
 // Only our own Cloudinary photos / videos; links only to our pages or https sites
 const MEDIA = /^https:\/\/res\.cloudinary\.com\/(nzqefovs|diosq0s7w)\/(image|video)\/upload\//;
