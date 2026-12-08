@@ -257,7 +257,8 @@ const AdminDashboard = ({ onFinish }) => {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Sider breakpoint="lg" collapsedWidth="0" theme="dark" className="desktop-sider" width={220}>
+      {/* sidebar stays on screen and scrolls on its own, whatever the page length */}
+      <Sider breakpoint="lg" collapsedWidth="0" theme="dark" className="desktop-sider" width={220} style={{ position: 'sticky', top: 0, height: '100vh', overflowY: 'auto', overflowX: 'hidden' }}>
         <div style={{ padding: '20px', color: '#fff', fontWeight: 'bold', textAlign: 'center', fontSize: '18px' }}>URBANE ADMIN</div>
         {MenuItems}
       </Sider>
