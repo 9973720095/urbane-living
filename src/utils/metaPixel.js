@@ -1,12 +1,12 @@
 // Meta Pixel + Google Analytics helpers.
 // Both only run on the live site (never on localhost), so test leads stay out of Ads / Analytics data.
 // Google Analytics itself is loaded by the Google tag in public/index.html.
-import { metaPixelId } from '../data/config';
+import { metaPixelIds } from '../data/config';
 import { markLeadSubmitted } from './leadStatus';
 
 // 127.0.0.1 = the pre-render script (scripts/prerender.js): no pixel / analytics there either
 const isLive = () => typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname);
-const isEnabled = () => Boolean(metaPixelId) && isLive();
+const isEnabled = () => metaPixelIds.length > 0 && isLive();
 
 // Loads Meta's script once (official base code)
 export const initMetaPixel = () => {
@@ -18,7 +18,7 @@ export const initMetaPixel = () => {
   t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
   document,'script','https://connect.facebook.net/en_US/fbevents.js');
   /* eslint-enable */
-  window.fbq('init', metaPixelId);
+  metaPixelIds.forEach((id) => window.fbq('init', id));
 };
 
 export const trackPageView = () => {
