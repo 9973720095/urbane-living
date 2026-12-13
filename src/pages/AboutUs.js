@@ -19,7 +19,9 @@ import useSeo from '../hooks/useSeo';
 import { aboutPage, brand, contact, socials, siteUrl } from '../data/siteData';
 import CustomSections from '../components/CustomSections';
 
-const { banner, story, values, steps, visit, seo } = aboutPage;
+const { banner, story, leadership, values, steps, visit, seo } = aboutPage;
+
+const initials = (name) => name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
 const valueIcons = {
   design: <BulbOutlined />,
@@ -51,6 +53,7 @@ export default function AboutUsPage({ onOpenForm }) {
         address: { '@type': 'PostalAddress', streetAddress: contact.address, addressRegion: 'Uttar Pradesh', addressCountry: 'IN' },
         areaServed: ['Delhi', 'Noida', 'Greater Noida', 'Ghaziabad', 'Gurgaon', 'Faridabad'],
         sameAs: socials.map((s) => s.href),
+        employee: leadership.people.map((p) => ({ '@type': 'Person', name: p.name, jobTitle: p.role })),
       },
     },
     {
@@ -121,6 +124,27 @@ export default function AboutUsPage({ onOpenForm }) {
       </section>
 
       <CustomSections page="about" at="after-story" />
+
+      {/* Leadership */}
+      <section aria-labelledby="about-leadership" className="px-4 pb-12 sm:px-6 lg:pb-16">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="mb-8 text-center lg:mb-10">
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-red-dark">{leadership.tag}</span>
+            <h2 id="about-leadership" className={`${sectionTitle} mt-2`}>{leadership.title}</h2>
+          </div>
+          <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-3 lg:gap-6">
+            {leadership.people.map((p) => (
+              <li key={p.name} className="flex flex-col items-center rounded-2xl bg-white p-6 text-center shadow-card">
+                <span aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-red/10 text-xl font-semibold text-brand-red">
+                  {initials(p.name)}
+                </span>
+                <h3 className="m-0 mt-4 text-lg font-semibold text-brand-navy">{p.name}</h3>
+                <p className="m-0 mt-1 text-sm text-gray-500">{p.role}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       {/* 3. Values */}
       <section aria-labelledby="about-values" className="bg-brand-soft px-4 py-12 sm:px-6 lg:py-16">

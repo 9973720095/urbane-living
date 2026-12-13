@@ -198,7 +198,7 @@ export default function Settings({ apiBase, me }) {
               </Col>
               <Col xs={24} md={12}>
                 <div style={{ fontSize: 12, color: '#666', marginBottom: 4 }}>Name</div>
-                <Input value={editing.name} maxLength={80} placeholder="e.g. Vibhooti (Design)" onChange={(e) => setEditing((x) => ({ ...x, name: e.target.value }))} />
+                <Input value={editing.name} maxLength={80} placeholder="e.g. Vibhooti Mishra (VP Sales)" onChange={(e) => setEditing((x) => ({ ...x, name: e.target.value }))} />
               </Col>
             </Row>
             <div style={{ fontSize: 12, color: '#666', margin: '14px 0 6px' }}>Quick role</div>
