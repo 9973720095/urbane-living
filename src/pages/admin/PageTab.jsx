@@ -12,6 +12,7 @@ export const ADMIN_PAGES = [
   { key: 'page:home', label: 'Home', images: ['Home'], sections: 'home', url: '/' },
   { key: 'page:false-ceiling', label: 'False Ceiling', images: ['False Ceiling page'], sections: 'false-ceiling', url: '/false-ceiling' },
   { key: 'page:ceiling-types', label: 'Ceiling Type Pages', images: ['Gypsum False Ceiling page', 'POP False Ceiling page', 'PVC False Ceiling page', 'Wooden False Ceiling page', 'False Ceiling Price page', 'False Ceiling Contractor Gurgaon page', 'Bedroom False Ceiling page', 'Living Room False Ceiling page', 'Kitchen False Ceiling page', 'Kids Room False Ceiling page', 'Dining Room False Ceiling page', 'False Ceiling Gurugram Areas page'], url: '/gypsum-false-ceiling' },
+  { key: 'page:interior-types', label: 'Interior Topic Pages', images: ['2 BHK Interior page', '3 BHK Interior page', '4 BHK Interior page', 'Full Home Interior page', 'TV Unit Design page', 'Kids Room Interior page', 'Study Room Interior page', 'L-Shaped Modular Kitchen page', 'U-Shaped Modular Kitchen page', 'Parallel Modular Kitchen page'], url: '/3bhk-interior-design-gurgaon' },
   { key: 'Bedroom', label: 'Bedroom', images: ['Bedroom page'], sections: 'bedroom', url: '/bedroom', designs: 'Bedroom' },
   { key: 'Living Hall', label: 'Living Hall', images: ['Living Hall page'], sections: 'living', url: '/living-hall', designs: 'Living Hall' },
   { key: 'Kitchen', label: 'Kitchen', images: ['Modular Kitchen page'], sections: 'kitchen', url: '/kitchen', designs: 'Kitchen' },

@@ -30,6 +30,8 @@ import NotFoundPage from './pages/NotFoundPage';
 import LocalServicePage from './pages/LocalServicePage';
 import CeilingLandingPage from './pages/CeilingLandingPage';
 import { ceilingPages } from './data/ceilingPages';
+import InteriorLandingPage from './pages/InteriorLandingPage';
+import { interiorPages } from './data/interiorPages';
 import CeilingAreaRoute from './pages/CeilingAreaRoute';
 import AreasPage from './pages/AreasPage';
 import LocalityPage from './pages/LocalityPage';
@@ -332,6 +334,11 @@ function App() {
           <Route path="/false-ceiling/gurgaon/:area" element={<CeilingAreaRoute onOpenForm={handleOpen} />} />
           {ceilingPages.map((p) => (
             <Route key={p.slug} path={`/${p.slug}`} element={<CeilingLandingPage page={p} onOpenForm={handleOpen} />} />
+          ))}
+
+          {/* Home interior landing pages: /2bhk-interior-design-gurgaon, /tv-unit-design ... (data/interiorPages.js) */}
+          {interiorPages.map((p) => (
+            <Route key={p.slug} path={`/${p.slug}`} element={<InteriorLandingPage page={p} onOpenForm={handleOpen} />} />
           ))}
 
           {/* Any unknown URL: 404 page (noindex) - always keep this LAST */}

@@ -15,6 +15,7 @@ import { localServices, localCities, localProcess, findLocalService, findLocalCi
 import CustomSections from '../components/CustomSections';
 import { ceilingAreas } from '../data/ceilingAreas';
 import { ceilingPages, ceilingLinkLabel } from '../data/ceilingPages';
+import { interiorPages, interiorLinkLabel, isKitchenPage } from '../data/interiorPages';
 
 const btnRed =
   'inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-brand-red px-7 text-[15px] font-semibold text-white no-underline shadow-cta transition hover:bg-brand-red-dark';
@@ -259,6 +260,22 @@ export default function LocalServicePage({ serviceSlug, onOpenForm }) {
             })}
           </ul>
           <p className="m-0 mt-4 text-sm text-gray-500">Not in the list? We likely cover your society too. Just ask.</p>
+          {(service.slug === 'interior-designers' || service.slug === 'modular-kitchen') && (
+            <>
+              <h3 className="m-0 mt-8 text-lg font-semibold text-brand-navy">
+                {service.slug === 'modular-kitchen' ? 'Modular kitchen by layout' : 'Interiors by home size and room'}
+              </h3>
+              <ul className="m-0 mx-auto mt-4 flex max-w-[1000px] list-none flex-wrap justify-center gap-2 p-0">
+                {interiorPages.filter((p) => (service.slug === 'modular-kitchen' ? isKitchenPage(p) : true)).map((p) => (
+                  <li key={p.slug}>
+                    <Link to={`/${p.slug}`} className="inline-flex items-center gap-1.5 rounded-full bg-brand-navy px-4 py-2 text-sm font-medium text-white no-underline transition hover:bg-brand-red">
+                      {interiorLinkLabel(p)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
           {service.slug === 'false-ceiling' && (
             <>
               <h3 className="m-0 mt-8 text-lg font-semibold text-brand-navy">False ceiling by type and room</h3>
