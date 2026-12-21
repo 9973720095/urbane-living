@@ -29,16 +29,6 @@ export const aboutPage = {
     image: slot('about.story', 'livingArchway', 1000, 'About page › Our Story photo'),
     imageAlt: slotAlt('about.story', 'livingArchway'),
   },
-  // Company leadership (names and roles as confirmed by the company). Shown on /about and in its schema.
-  leadership: {
-    tag: 'Leadership',
-    title: 'The people behind Urbane Living',
-    people: [
-      { name: 'Digvijay Jha', role: 'Chief Executive Officer (CEO)' },
-      { name: 'Abhishek Mishra', role: 'Chief Operating Officer (COO)' },
-      { name: 'Vibhooti Mishra', role: 'Vice President, Sales' },
-    ],
-  },
   values: {
     title: 'What we stand for',
     items: [
