@@ -35,7 +35,11 @@ const meta = (key, value, restore, isProperty = false) => {
   useSeo({ title, description, path, image, schema, noindex })
   Values are restored when the page unmounts, so other pages keep the defaults from index.html.
 */
-const useSeo = ({ title, description, path = '/', image, schema, noindex = false } = {}) => {
+// Google shows about 60 characters: drop the ' | Urbane Living' suffix when the title is longer
+const fitTitle = (t) => (t && t.length > 60 ? t.replace(/\s*\|\s*Urbane Living$/, '') : t);
+
+const useSeo = ({ title: rawTitle, description, path = '/', image, schema, noindex = false } = {}) => {
+  const title = fitTitle(rawTitle);
   useEffect(() => {
     const restore = [];
     const url = `${siteUrl}${path}`;

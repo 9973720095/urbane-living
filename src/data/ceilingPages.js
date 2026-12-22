@@ -312,7 +312,7 @@ const price = {
   menu: 'Price per sq ft',
   linkLabel: 'False Ceiling Price per Sq Ft',
   seo: {
-    title: 'False Ceiling Price per Sq Ft with Material | Free Calculator',
+    title: 'False Ceiling Price per Sq Ft | Free Cost Calculator',
     description: 'Calculate your false ceiling price per sq ft with material in 30 seconds: gypsum, POP, PVC or wooden, any design and lights. Free site visit in Gurugram & NCR.',
   },
   hero: {

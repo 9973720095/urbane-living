@@ -95,7 +95,7 @@ const bhk3 = {
   menu: '3 BHK Interior',
   serviceType: 'Home Interior Design',
   seo: {
-    title: '3 BHK Interior Design in Gurgaon | Full Home, 3D Design First',
+    title: '3 BHK Interior Design in Gurgaon | Free 3D Design',
     description: '3 BHK interior design in Gurgaon: kitchen, wardrobes, TV unit, kids room and false ceiling in one design and one itemised quote. Free site visit and 3D design.',
   },
   hero: {
@@ -299,7 +299,7 @@ const tvUnit = {
   menu: 'TV Unit',
   serviceType: 'TV Unit Design and Installation',
   seo: {
-    title: 'TV Unit Design for Living Room & Bedroom | Gurgaon & Delhi NCR',
+    title: 'TV Unit Design for Living Room & Bedroom | Gurgaon',
     description: 'Modern TV unit and TV wall designs for living rooms and bedrooms in Gurgaon & NCR: fluted panels, lit shelves and hidden wires, made to size. Free 3D design.',
   },
   hero: {
@@ -432,7 +432,7 @@ const kidsInterior = {
   menu: 'Kids Room',
   serviceType: 'Kids Room Interior Design',
   seo: {
-    title: 'Kids Room Interior Design | Bunk Beds, Study & Storage | Gurgaon',
+    title: 'Kids Room Interior Design | Bunk Beds & Study | Gurgaon',
     description: 'Kids room interior design in Gurgaon & NCR: bunk beds, study tables, wardrobes and playful walls that grow with your child. Free 3D design with your child.',
   },
   hero: {
@@ -496,7 +496,7 @@ const study = {
   menu: 'Study & Home Office',
   serviceType: 'Study Room and Home Office Interior Design',
   seo: {
-    title: 'Study Room & Home Office Interior Design | Gurgaon & Delhi NCR',
+    title: 'Study Room & Home Office Interior Design | Gurgaon',
     description: 'Study room and home office interiors in Gurgaon & NCR: wall desks, bookshelves, good light and storage, even in a guest room. Free 3D design.',
   },
   hero: {

@@ -80,7 +80,7 @@ export const kitchenPage = {
     button: 'Get Free 3D Design',
   },
   seo: {
-    title: 'Modular Kitchen in Gurugram & Delhi NCR | L, U & Parallel Kitchens | Urbane Living',
+    title: 'Modular Kitchen in Gurgaon & Delhi NCR | L, U & Parallel',
     description:
       'Modular kitchen design in Gurugram (Gurgaon), Delhi, Noida, Ghaziabad and Faridabad. Smart storage, soft-close fittings and easy-clean finishes with a free 3D design and itemised quote.',
     path: '/kitchen',

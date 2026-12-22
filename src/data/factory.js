@@ -187,7 +187,7 @@ export const factoryPage = {
   },
 
   seo: {
-    title: 'Our Factory | Modular Kitchens, Wardrobes & Furniture Made In-House | Urbane Living',
+    title: 'Our Factory | Kitchens & Wardrobes Made In-House',
     description:
       'Modular kitchens, wardrobes and furniture for full home interiors, machine-cut, edge-banded and finished in the Urbane Living factory, then installed by our own team in Gurugram and Delhi NCR.',
     path: '/factory',

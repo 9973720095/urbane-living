@@ -7,7 +7,7 @@ import useSeo from '../hooks/useSeo';
 import { blogPage, siteUrl, blogAuthor } from '../data/siteData';
 import { mergePosts, fetchBlogList } from '../utils/blogs';
 
-const pageSize = 6; // 6 cards ke baad pagination aayega
+const pageSize = 12; // 12 cards ke baad pagination aayega (all posts stay on page 1, so Google finds every post)
 
 const formatDate = (date) => (date ? new Date(date).toLocaleDateString('en-GB') : '');
 

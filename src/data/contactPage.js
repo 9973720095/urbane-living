@@ -39,7 +39,7 @@ export const contactPage = {
     link: 'https://www.google.com/maps/search/?api=1&query=G-12+Express+Green+Plaza+Sector-1+Vaishali+Ghaziabad',
   },
   seo: {
-    title: 'Contact Urbane Living | Interior Designers & False Ceiling Experts in Delhi NCR',
+    title: 'Contact Urbane Living | Interior Designers in Delhi NCR',
     description:
       'Contact Urbane Living for interior design and false ceiling work in Delhi, Noida, Ghaziabad, Gurgaon and Faridabad. Call, WhatsApp or request a free consultation.',
     path: '/contact',

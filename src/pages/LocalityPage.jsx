@@ -27,6 +27,7 @@ const home = findLocalService('interior-designers');
 
 // FAQs from data only (no made-up numbers)
 const buildFaqs = (loc, city) => [
+  ...(loc.faqs || []),
   {
     q: `Do you do home interiors in ${loc.name}, ${city.name}?`,
     a: loc.societies?.length
@@ -183,6 +184,71 @@ export default function LocalityPage({ onOpenForm }) {
           </ul>
         </div>
       </section>
+
+      {/* Homes in this area (area-specific, only when added in data) */}
+      {loc.homes?.length > 0 && (
+        <section className="bg-brand-soft px-4 py-12 sm:px-6 lg:py-16">
+          <div className="mx-auto max-w-[1200px]">
+            <div className="mx-auto max-w-[720px] text-center">
+              <span className={tag}>HOMES IN {loc.name.toUpperCase()}</span>
+              <h2 className={h2}>The homes we see in <span className="text-brand-red">{loc.name}</span></h2>
+            </div>
+            <ul className="m-0 mt-8 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-3 sm:gap-4">
+              {loc.homes.map(([t, d]) => (
+                <li key={t} className="rounded-2xl bg-white p-5 shadow-card">
+                  <HomeOutlined className="text-xl text-brand-red" />
+                  <h3 className="m-0 mt-3 text-base font-semibold text-brand-navy">{t}</h3>
+                  <p className="m-0 mt-1 text-sm leading-relaxed text-gray-500">{d}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* What owners here ask for */}
+      {loc.focus?.length > 0 && (
+        <section className="px-4 py-12 sm:px-6 lg:py-16">
+          <div className="mx-auto max-w-[1200px]">
+            <div className="mx-auto max-w-[720px] text-center">
+              <span className={tag}>MOST ASKED FOR</span>
+              <h2 className={h2}>What <span className="text-brand-red">{loc.name}</span> homeowners ask us for</h2>
+            </div>
+            <ul className="m-0 mt-8 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-3 sm:gap-4">
+              {loc.focus.map(([t, d, to]) => (
+                <li key={t}>
+                  <Link to={to} className="group flex h-full flex-col rounded-2xl border border-solid border-gray-100 bg-white p-5 no-underline shadow-card transition hover:-translate-y-1">
+                    <span className="text-base font-semibold text-brand-navy">{t}</span>
+                    <span className="mt-1 text-sm leading-relaxed text-gray-500">{d}</span>
+                    <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-sm font-semibold text-brand-red">
+                      See designs <ArrowRightOutlined className="transition group-hover:translate-x-1" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* Planning notes for this area */}
+      {loc.plan?.length > 0 && (
+        <section className="bg-brand-soft px-4 py-12 sm:px-6 lg:py-16">
+          <div className="mx-auto max-w-[860px]">
+            <div className="text-center">
+              <span className={tag}>GOOD TO KNOW</span>
+              <h2 className={h2}>Planning interiors in <span className="text-brand-red">{loc.name}</span></h2>
+            </div>
+            <ul className="m-0 mt-8 flex list-none flex-col gap-3 p-0">
+              {loc.plan.map((t) => (
+                <li key={t} className="flex gap-3 rounded-2xl bg-white p-4 text-sm leading-relaxed text-gray-600 shadow-card sm:text-[15px]">
+                  <CheckCircleFilled className="mt-1 shrink-0 text-emerald-500" /> {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Societies (only when added in data) */}
       {loc.societies?.length > 0 && (

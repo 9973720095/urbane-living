@@ -33,9 +33,9 @@ const build = (slug, d) => {
     menu: name,
     crumbs: [['False Ceiling', '/false-ceiling'], ['Gurugram', '/false-ceiling/gurgaon']],
     seo: {
-      title: `False Ceiling in ${place} | Designs & Free Quote`.length <= 62
+      title: `False Ceiling in ${place} | Designs & Free Quote`.length <= 60
         ? `False Ceiling in ${place} | Designs & Free Quote`
-        : `False Ceiling in ${place} | Free Quote`,
+        : `False Ceiling in ${place}`.length <= 48 ? `False Ceiling in ${place} | Free Quote` : `False Ceiling in ${place}`,
       description: d.description,
     },
     hero: {

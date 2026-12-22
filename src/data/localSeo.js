@@ -1,3 +1,5 @@
+import { gurgaonLocalityExtra } from './gurgaonLocalities';
+
 import { slot } from './media';
 
 /*
@@ -53,7 +55,7 @@ export const localServices = [
     slug: 'modular-kitchen',
     name: 'Modular Kitchen',
     h1: (c) => `Modular Kitchen Designers in ${c}`,
-    title: (c) => `Modular Kitchen in ${c} | Design & Installation | Urbane Living`,
+    title: (c) => `Modular Kitchen in ${c} | Design & Installation`,
     description: (c) =>
       `Modular kitchens in ${c}: L-shaped, U-shaped, parallel and island designs with smart storage and easy-clean finishes. Free 3D design and site visit.`,
     intro: (c) =>
@@ -552,7 +554,10 @@ export const slugify = (text) =>
 // Locality pages: /interior-designers/:city/:locality
 export const localityPage = {
   h1: (l, c) => `Interior Designers in ${l}, ${c}`,
-  title: (l, c) => `Interior Designers in ${l}, ${c} | Urbane Living`,
+  title: (l, c) => {
+    const full = `Interior Designers in ${l}, ${c}`;
+    return full.length <= 60 ? full : `Interior Designers in ${l.replace(/\s*\(.*\)/, '')}, ${c.replace(/\s*\(.*\)/, '')}`;
+  },
   description: (l, c) =>
     `Home interiors in ${l}, ${c}: modular kitchen, wardrobes, false ceiling and full home design in 3D, installed by one team. Free site visit and consultation.`,
   intro: (l, c) =>
@@ -562,7 +567,8 @@ export const localityPage = {
 export const findLocality = (city, slug) => {
   const name = city?.localities.find((l) => slugify(l) === slug);
   if (!name) return null;
-  return { name, slug, ...(city.localityInfo?.[slug] || {}) };
+  const extra = city.slug === 'gurgaon' ? gurgaonLocalityExtra[slug] : null;
+  return { name, slug, ...(extra || {}), ...(city.localityInfo?.[slug] || {}) };
 };
 
 export const findLocalService = (slug) => localServices.find((s) => s.slug === slug);

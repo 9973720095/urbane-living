@@ -26,7 +26,7 @@ export const blogPosts = [
   {
     slug: 'home-interiors-gurugram-guide',
     title: 'Home Interiors in Gurugram (2026): A Practical Guide for New Flats, Premium Apartments and Builder Floors',
-    seoTitle: 'Home Interiors in Gurugram (Gurgaon) 2026 | Cost, Timeline & Area Guide',
+    seoTitle: 'Home Interiors in Gurgaon 2026 | Cost, Timeline & Areas',
     description:
       'Planning interiors in Gurugram (Gurgaon)? What to plan for new flats on Dwarka Expressway and Golf Course Extension Road, premium apartments on Golf Course Road and builder floors in DLF Phases, with costs, timeline and society rules.',
     category: 'Home Interiors',
@@ -233,7 +233,7 @@ export const blogPosts = [
   {
     slug: 'pop-vs-gypsum-false-ceiling',
     title: 'POP vs Gypsum False Ceiling: Which Is Better for Your Home?',
-    seoTitle: 'POP Ceiling vs Gypsum Ceiling: Which Is Better? (2026 Comparison)',
+    seoTitle: 'POP vs Gypsum False Ceiling: Which Is Better? (2026)',
     description:
       'POP ceiling vs gypsum ceiling: compare cost, finish, time, mess, cracks and life, room by room. See which false ceiling is better for your bedroom, living room, kitchen and bathroom.',
     category: 'False Ceiling',
@@ -346,7 +346,7 @@ export const blogPosts = [
   {
     slug: 'modular-kitchen-design-guide',
     title: 'Modular Kitchen Design Guide: Layouts, Materials and Sizes for Indian Homes',
-    seoTitle: 'Modular Kitchen Design Guide for Indian Homes | Layouts & Materials',
+    seoTitle: 'Modular Kitchen Design Guide: Layouts & Materials',
     description:
       'L-shape, U-shape, parallel or straight? A practical modular kitchen guide for Indian cooking: layouts, standard sizes, carcass and shutter materials, and the mistakes to avoid.',
     category: 'Modular Kitchen',
@@ -438,7 +438,7 @@ export const blogPosts = [
   {
     slug: 'new-flat-interior-checklist-noida-ghaziabad',
     title: 'New Flat Interior Checklist: From Possession to Move-in (Noida, Ghaziabad & Greater Noida)',
-    seoTitle: 'New Flat Interior Checklist | Possession to Move-in Guide NCR',
+    seoTitle: 'New Flat Interior Checklist: Possession to Move-in',
     description:
       'Just got possession of your flat? A step-by-step interior checklist for new flats in Noida, Greater Noida West and Ghaziabad: what to check, the right order of work, budget split and society rules.',
     category: 'Home Interiors',
@@ -519,7 +519,7 @@ export const blogPosts = [
   {
     slug: 'sliding-vs-hinged-wardrobe',
     title: 'Sliding vs Hinged Wardrobe: Sizes, Materials and Which One Suits Your Bedroom',
-    seoTitle: 'Sliding vs Hinged Wardrobe: Which Is Better? Space, Cost & Sizes',
+    seoTitle: 'Sliding vs Hinged Wardrobe: Which Is Better?',
     description:
       'Sliding vs hinged wardrobe: which is better for your bedroom? Compare space, cost, access and upkeep room by room, with standard sizes, hardware tips and common mistakes.',
     category: 'Wardrobe',

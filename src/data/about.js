@@ -53,7 +53,7 @@ export const aboutPage = {
     mapHref: 'https://www.google.com/maps/search/?api=1&query=G-12+Express+Green+Plaza+Sector-1+Vaishali+Ghaziabad',
   },
   seo: {
-    title: 'About Urbane Living | Interior Design & False Ceiling Company in Delhi NCR',
+    title: 'About Urbane Living | Interior & False Ceiling Company, NCR',
     description:
       'Urbane Living is an interior design and false ceiling company in Delhi NCR. Free 3D design, itemised quotes, branded materials and one team from design to installation.',
     path: '/about',
