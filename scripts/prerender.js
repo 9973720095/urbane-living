@@ -163,6 +163,22 @@ const renderPage = async (browser, route, siteImages, pageSections) => {
   }
 };
 
+// antd writes ~200 KB of the same <style> tags into every page. Keep them in ONE shared css file
+// (cached by the browser, not repeated in 140+ html files): smaller pages for Google and AI crawlers.
+// The link takes the place of the first antd style tag, so the order (before main.css) stays the same.
+const ANTD_CSS_PLACEHOLDER = '__ANTD_PRERENDER_CSS__';
+const antdStyles = new Map(); // data-css-hash -> css, in first-seen order
+const ANTD_STYLE = /<style\b[^>]*\bdata-css-hash="([^"]+)"[^>]*>([\s\S]*?)<\/style>/g;
+const extractAntdStyles = (html) => {
+  let first = true;
+  return html.replace(ANTD_STYLE, (m, hash, css) => {
+    if (!antdStyles.has(hash)) antdStyles.set(hash, css);
+    if (!first) return '';
+    first = false;
+    return `<link rel="stylesheet" href="${ANTD_CSS_PLACEHOLDER}">`;
+  });
+};
+
 const outFile = (route) => (route === '/' ? path.join(BUILD, 'index.html') : path.join(BUILD, `${route.replace(/^\//, '')}.html`));
 
 // ---------- main ----------
@@ -235,7 +251,7 @@ const outFile = (route) => (route === '/' ? path.join(BUILD, 'index.html') : pat
         if (!r.title) throw new Error('no title');
         if (!r.h1 || r.noindex) throw new Error(r.noindex ? 'page is noindex / not found' : 'no H1 rendered');
         if (r.canonical && r.canonical !== expected) throw new Error(`canonical is ${r.canonical}`);
-        const html = r.html.replace('<html', '<html data-prerendered-page="true"');
+        const html = extractAntdStyles(r.html.replace('<html', '<html data-prerendered-page="true"'));
         const file = outFile(route);
         fs.mkdirSync(path.dirname(file), { recursive: true });
         fs.writeFileSync(file, html);
@@ -251,6 +267,18 @@ const outFile = (route) => (route === '/' ? path.join(BUILD, 'index.html') : pat
   await Promise.all(Array.from({ length: PARALLEL }, worker));
   await browser.close();
   server.close();
+
+  // write the shared antd css once and point every saved page at it
+  const antdCss = [...antdStyles.values()].join('\n');
+  const cssHash = require('crypto').createHash('md5').update(antdCss).digest('hex').slice(0, 8);
+  const cssHref = `/static/css/antd-prerender.${cssHash}.css`;
+  fs.mkdirSync(path.join(BUILD, 'static', 'css'), { recursive: true });
+  fs.writeFileSync(path.join(BUILD, cssHref), antdCss);
+  done.forEach((route) => {
+    const file = outFile(route);
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').split(ANTD_CSS_PLACEHOLDER).join(cssHref));
+  });
+  log(`Shared antd styles: ${cssHref} (${Math.round(antdCss.length / 1024)} KB, ${antdStyles.size} blocks)`);
 
   log('');
   log(`Done: ${done.length} pages saved, ${failed.length} skipped.`);

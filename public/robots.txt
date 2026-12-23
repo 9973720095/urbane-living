@@ -1,6 +1,11 @@
 # https://www.robotstxt.org/robotstxt.html
+# Content signals (https://contentsignals.org): search engines and AI answers may use our pages
+# (search, ai-input). Training AI models on our content is not allowed (ai-train=no).
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
+Disallow: /admin
+Disallow: /estimate
 
 Sitemap: https://urbaneliving.in/sitemap.xml
 Sitemap: https://urbaneliving.in/blog-sitemap.php

@@ -298,6 +298,20 @@ function App() {
             element={<WardrobePage onOpenForm={handleOpen} />}
           />
 
+          {/* old website URLs that still get visits: send them to the new pages */}
+          {[
+            ['/privacy-policy', '/privacy'],
+            ['/terms-conditions', '/terms'],
+            ['/terms-and-conditions', '/terms'],
+            ['/shipping-delivery', '/shipping'],
+            ['/refund-policy', '/refund'],
+            ['/contact-us', '/contact'],
+            ['/about-us', '/about'],
+            ['/blog', '/blogs'],
+          ].map(([from, to]) => (
+            <Route key={from} path={from} element={<Navigate to={to} replace />} />
+          ))}
+
           <Route path="/terms" element={<TermsConditionPage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
           <Route path="/refund" element={<RefundPolicyPage />} />
