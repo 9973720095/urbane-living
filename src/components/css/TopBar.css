@@ -2,7 +2,7 @@
 .ul-tb {
   position: relative;
   color: #ffffff;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Poppins', 'Poppins Fallback', sans-serif;
   font-size: 13px;
   line-height: 1;
   /* deep ink -> navy, with a soft red glow left and blue glow right (logo colours) */

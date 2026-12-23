@@ -131,7 +131,7 @@ const renderPage = async (browser, route, siteImages, pageSections) => {
       }
       // things that must not be saved in the static HTML
       document.querySelectorAll(
-        'script[src*="fbevents"], .hero-video, .ant-message, .ant-notification, .ant-modal-root, .ant-select-dropdown, .ant-image-preview-root, #webpack-dev-server-client-overlay',
+        'script[src*="fbevents"], .ul-swipe-arrow, .hero-video, .ant-message, .ant-notification, .ant-modal-root, .ant-select-dropdown, .ant-image-preview-root, #webpack-dev-server-client-overlay',
       ).forEach((el) => el.remove());
       // Google Font loads with media="print" + onload (non-blocking, see public/index.html). In this
       // hidden Chrome the onload already ran and switched it to "all", which would make the saved page
@@ -148,6 +148,24 @@ const renderPage = async (browser, route, siteImages, pageSections) => {
       // The first one is the business schema written in public/index.html, it stays.
       const ld = [...document.head.querySelectorAll('script[type="application/ld+json"]')];
       ld.slice(1).forEach((s) => s.setAttribute('data-prerendered', 'true'));
+      // swipe hints (src/utils/swipeHints.js) change the DOM outside React: take their marks off
+      document.querySelectorAll('[data-swipe]').forEach((el) => {
+        el.removeAttribute('data-swipe');
+        el.style.removeProperty('scroll-snap-type');
+        if (!el.getAttribute('style')) el.removeAttribute('style');
+      });
+      // The app attaches to this saved HTML (hydrate). Text like "Updated: {date}" is two text nodes
+      // in the browser, but becomes one when saved, and React would then rebuild the whole page.
+      // React's own server rendering puts an empty comment between such text nodes: do the same.
+      const root = document.getElementById('root');
+      if (root) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const texts = [];
+        while (walker.nextNode()) texts.push(walker.currentNode);
+        texts.forEach((t) => {
+          if (t.nextSibling && t.nextSibling.nodeType === Node.TEXT_NODE) t.after(document.createComment(' '));
+        });
+      }
       const robots = document.querySelector('meta[name="robots"]');
       return {
         html: `<!DOCTYPE html>\n${document.documentElement.outerHTML}`,

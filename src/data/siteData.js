@@ -26,7 +26,8 @@ export * from './styleQuiz';
 export * from './homeFaq';
 export * from './falseCeiling';
 export * from './blog';
-export * from './blogPosts';
+// blogPosts.js is imported directly by the blog pages (src/utils/blogs.js), so its articles are
+// not loaded on every page.
 export * from './about';
 export * from './contactPage';
 export * from './privacy';

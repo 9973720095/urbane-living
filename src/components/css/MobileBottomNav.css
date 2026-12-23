@@ -27,7 +27,7 @@
     background: #ffffff;
     border-top: 1px solid #EEF0F5;
     box-shadow: 0 -6px 20px rgba(15, 22, 40, 0.08);
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Poppins', 'Poppins Fallback', sans-serif;
   }
 
   .ul-bn-item {
@@ -133,7 +133,7 @@
     border-radius: 18px;
     background: #ffffff;
     box-shadow: 0 18px 40px rgba(15, 22, 40, 0.25);
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Poppins', 'Poppins Fallback', sans-serif;
     animation: ulBnUp 0.25s ease both;
   }
 

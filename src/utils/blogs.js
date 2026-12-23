@@ -5,7 +5,8 @@
 // Every post opens at /blog/<slug>. A post saved in the admin panel / sheet with the same slug
 // as a website article replaces it, so any article can be edited from the admin panel.
 import axios from 'axios';
-import { API_BASE_URL, sortedBlogPosts, blogAuthor } from '../data/siteData';
+import { API_BASE_URL } from '../data/siteData';
+import { sortedBlogPosts, blogAuthor } from '../data/blogPosts';
 
 // website article -> same shape as a MongoDB post
 export const fromStatic = (p) => p && ({

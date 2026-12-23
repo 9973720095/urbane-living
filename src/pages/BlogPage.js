@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import PageBanner from '../components/PageBanner';
 import ClientReviews from '../components/ClientReviews';
 import useSeo from '../hooks/useSeo';
-import { blogPage, siteUrl, blogAuthor } from '../data/siteData';
+import { blogPage, siteUrl } from '../data/siteData';
+import { blogAuthor } from '../data/blogPosts';
 import { mergePosts, fetchBlogList } from '../utils/blogs';
 
 const pageSize = 12; // 12 cards ke baad pagination aayega (all posts stay on page 1, so Google finds every post)

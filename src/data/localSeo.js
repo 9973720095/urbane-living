@@ -1,5 +1,3 @@
-import { gurgaonLocalityExtra } from './gurgaonLocalities';
-
 import { slot } from './media';
 
 /*
@@ -564,10 +562,10 @@ export const localityPage = {
     `Moving into or renovating a home in ${l}? Our designers visit your flat, measure every wall and plan your kitchen, wardrobes, ceilings and living spaces together in one 3D design for your ${c} home.`,
 };
 
-export const findLocality = (city, slug) => {
+// extra = area-specific content (e.g. data/gurgaonLocalities.js), passed in by the locality page
+export const findLocality = (city, slug, extra = null) => {
   const name = city?.localities.find((l) => slugify(l) === slug);
   if (!name) return null;
-  const extra = city.slug === 'gurgaon' ? gurgaonLocalityExtra[slug] : null;
   return { name, slug, ...(extra || {}), ...(city.localityInfo?.[slug] || {}) };
 };
 

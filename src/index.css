@@ -1,3 +1,14 @@
+/* Fallback font with Poppins' size: text keeps its place when Poppins finishes loading
+   (no layout shift / CLS). Metrics: Arial adjusted to Poppins. */
+@font-face {
+  font-family: 'Poppins Fallback';
+  src: local('Arial'), local('ArialMT'), local('Helvetica'), local('Liberation Sans');
+  ascent-override: 93.62%;
+  descent-override: 31.21%;
+  line-gap-override: 8.92%;
+  size-adjust: 112.16%;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

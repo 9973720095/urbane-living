@@ -13,10 +13,12 @@ import NotFoundPage from './NotFoundPage';
 import { brand, contact, siteUrl } from '../data/siteData';
 import { slot } from '../data/media';
 import { findCeilingArea } from '../data/ceilingAreas';
+import { gurgaonLocalityExtra } from '../data/gurgaonLocalities';
 import { localServices, localProcess, localityPage, findLocalCity, findLocality, findLocalService, slugify } from '../data/localSeo';
 
 // hero background of every locality page (different from the service cards below it)
-const HERO_IMAGE = slot('city.locality.hero', 'livingFlowerCeiling', 1400, 'Locality pages (Sohna Road, Sector 62...) › Top banner background');
+const HERO_IMAGE = slot('city.locality.hero', 'livingFlowerCeiling', 900, // faint background (25%): a smaller file is enough
+  'Locality pages (Sohna Road, Sector 62...) › Top banner background');
 
 const btnRed =
   'inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-brand-red px-7 text-[15px] font-semibold text-white no-underline shadow-cta transition hover:bg-brand-red-dark';
@@ -52,7 +54,7 @@ const buildFaqs = (loc, city) => [
 export default function LocalityPage({ onOpenForm }) {
   const { city: citySlug, locality: locSlug } = useParams();
   const city = findLocalCity(citySlug);
-  const loc = findLocality(city, locSlug);
+  const loc = findLocality(city, locSlug, city?.slug === 'gurgaon' ? gurgaonLocalityExtra[locSlug] : null);
   const [open, setOpen] = useState(0);
 
   const path = city && loc ? `/interior-designers/${city.slug}/${loc.slug}` : '/404';

@@ -87,12 +87,21 @@ const HeroMedia = ({ media, mediaMobile, mediaAlt, poster, posterMobile, mediaPo
     const saveData = navigator.connection && navigator.connection.saveData;
     if (reduceMotion || saveData) return undefined;
 
+    // The ~1 MB video waits a little after the page has loaded (or until the visitor scrolls / taps),
+    // so it never competes with the hero photo and the page's own files.
     let timer;
-    const start = () => { timer = setTimeout(() => setStartVideo(true), 300); };
+    const go = () => {
+      clearTimeout(timer);
+      setStartVideo(true);
+    };
+    const events = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+    const start = () => { timer = setTimeout(go, 2500); };
+    events.forEach((e) => window.addEventListener(e, go, { once: true, passive: true }));
     if (document.readyState === 'complete') start();
     else window.addEventListener('load', start, { once: true });
     return () => {
       window.removeEventListener('load', start);
+      events.forEach((e) => window.removeEventListener(e, go));
       clearTimeout(timer);
     };
   }, [isVideo]);

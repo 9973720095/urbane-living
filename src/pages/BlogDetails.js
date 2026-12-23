@@ -3,7 +3,8 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeftOutlined, ArrowRightOutlined, CalendarOutlined, UserOutlined, ClockCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import PageBanner from '../components/PageBanner';
 import useSeo from '../hooks/useSeo';
-import { siteUrl, brand, findBlogPost, blogAuthor } from '../data/siteData';
+import { siteUrl, brand } from '../data/siteData';
+import { findBlogPost, blogAuthor } from '../data/blogPosts';
 import { fromStatic, mergePosts, fetchBlog, fetchBlogList } from '../utils/blogs';
 import { photo } from '../data/media';
 

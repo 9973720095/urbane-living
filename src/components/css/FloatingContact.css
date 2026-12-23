@@ -8,7 +8,7 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 12px;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Poppins', 'Poppins Fallback', sans-serif;
 }
 
 .ul-float-btn {

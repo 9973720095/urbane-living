@@ -6,8 +6,10 @@ import {
   Routes,
   Route,
   useLocation,
-  Navigate
+  Navigate,
+  matchRoutes
 } from 'react-router-dom';
+import splitPage from './utils/splitPage';
 
 import './App.css';
 
@@ -23,65 +25,71 @@ import useAutoPopup from './hooks/useAutoPopup';
 import FloatingContact from './components/FloatingContact';
 import MobileBottomNav from './components/MobileBottomNav';
 import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import PromiseStrip from './components/PromiseStrip';
 import Seo from './components/Seo';
-import NotFoundPage from './pages/NotFoundPage';
-import LocalServicePage from './pages/LocalServicePage';
-import CeilingLandingPage from './pages/CeilingLandingPage';
-import { ceilingPages } from './data/ceilingPages';
-import InteriorLandingPage from './pages/InteriorLandingPage';
-import { interiorPages } from './data/interiorPages';
-import CeilingAreaRoute from './pages/CeilingAreaRoute';
-import AreasPage from './pages/AreasPage';
-import LocalityPage from './pages/LocalityPage';
-import { localServices } from './data/localSeo';
-import { pageSeo } from './data/pageSeo';
-// import SpacesGrid from './components/SpacesGrid';
-// import CeilingSection from './components/CeilingSection';
-import GallerySection from './components/GallerySection';
-import BeforeAfter from './components/BeforeAfter';
-import BrandStory from './components/BrandStory';
-import BlendSection from './components/BlendSection';
-// import ProcessSection from './components/ProcessSection';
-import FaqSection from './components/FaqSection';
 import FooterContact from './components/FooterContact';
 import InquiryModal from './components/InquiryModal';
-import MarketOfferings from './components/MarketOfferings';
-// import PageBanner from './components/PageBanner';
-import FalseCeilingPage from './pages/FalseCeilingPage';
-import AboutUsPage from './pages/AboutUs';
-import ContactPage from './pages/ContactPage';
-import BlogPage from './pages/BlogPage';
-import BlogDetails from './pages/BlogDetails';
-import BedroomPage from './pages/BedroomPage';
-import LivingHallPage from './pages/LivingHallPage';
-import KitchenPage from './pages/KitchenPage';
-import WardrobePage from './pages/WardrobePage';
-import ClientStories from './components/ClientStories';
-import GoogleReviews from './components/GoogleReviews';
-import TermsConditionPage from './pages/TermsConditionPage';
-import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
-import RefundPolicyPage from './pages/RefundPolicyPage';
-import DisclaimerPage from './pages/DisclaimerPage';
-import ShippingPolicyPage from './pages/ShippingPolicyPage';
-import SupportPage from './pages/SupportPage';
-import StyleQuiz from './components/StyleQuiz';
-import SolutionsGrid from './components/SolutionsGrid';
-import RoomExplorer from './components/RoomExplorer';
-import VastuBanner from './components/VastuBanner';
-import VastuPage from './pages/VastuPage';
-import VastuAnalyzer from './pages/VastuAnalyzer';
-import WorkInProgress from './components/WorkInProgress';
-import CustomSections from './components/CustomSections';
-import FactorySection from './components/FactorySection';
-import FactoryPage from './pages/FactoryPage';
+import NotFoundPage from './pages/NotFoundPage';
+import { pageSeo } from './data/pageSeo';
+
+// Every page has its own JavaScript file (src/utils/splitPage.js): visitors download only what they open.
+const HomePage = splitPage(() => import('./pages/HomePage'));
+const FalseCeilingPage = splitPage(() => import('./pages/FalseCeilingPage'));
+const AboutUsPage = splitPage(() => import('./pages/AboutUs'));
+const ContactPage = splitPage(() => import('./pages/ContactPage'));
+const BlogPage = splitPage(() => import('./pages/BlogPage'));
+const BlogDetails = splitPage(() => import('./pages/BlogDetails'));
+const BedroomPage = splitPage(() => import('./pages/BedroomPage'));
+const LivingHallPage = splitPage(() => import('./pages/LivingHallPage'));
+const KitchenPage = splitPage(() => import('./pages/KitchenPage'));
+const WardrobePage = splitPage(() => import('./pages/WardrobePage'));
+const TermsConditionPage = splitPage(() => import('./pages/TermsConditionPage'));
+const PrivacyPolicyPage = splitPage(() => import('./pages/PrivacyPolicyPage'));
+const RefundPolicyPage = splitPage(() => import('./pages/RefundPolicyPage'));
+const DisclaimerPage = splitPage(() => import('./pages/DisclaimerPage'));
+const ShippingPolicyPage = splitPage(() => import('./pages/ShippingPolicyPage'));
+const SupportPage = splitPage(() => import('./pages/SupportPage'));
+const VastuPage = splitPage(() => import('./pages/VastuPage'));
+const VastuAnalyzer = splitPage(() => import('./pages/VastuAnalyzer'));
+const FactoryPage = splitPage(() => import('./pages/FactoryPage'));
+const AreasPage = splitPage(() => import('./pages/AreasPage'));
+const LocalityPage = splitPage(() => import('./pages/LocalityPage'));
+const LocalServiceRoute = splitPage(() => import('./pages/LocalServiceRoute'));
+const CeilingAreaRoute = splitPage(() => import('./pages/CeilingAreaRoute'));
+const SlugPage = splitPage(() => import('./pages/SlugPage')); // /gypsum-false-ceiling, /3bhk-interior-design-gurgaon ...
+
+// Same paths as the <Routes> below: src/index.js loads the page's file before the app starts.
+// (A page missing here still works; it just loads a moment later.)
+const PRELOAD_ROUTES = [
+  ['/', HomePage], ['/false-ceiling', FalseCeilingPage], ['/about', AboutUsPage], ['/contact', ContactPage],
+  ['/blogs', BlogPage], ['/blog/:id', BlogDetails], ['/bedroom', BedroomPage], ['/living-hall', LivingHallPage],
+  ['/kitchen', KitchenPage], ['/wardrobe', WardrobePage], ['/terms', TermsConditionPage], ['/privacy', PrivacyPolicyPage],
+  ['/refund', RefundPolicyPage], ['/disclaimer', DisclaimerPage], ['/shipping', ShippingPolicyPage], ['/support', SupportPage],
+  ['/vastu', VastuPage], ['/vastu/analyze', VastuAnalyzer], ['/factory', FactoryPage],
+  ['/interior-designers', AreasPage], ['/interior-designers/:city/:locality', LocalityPage],
+  ['/false-ceiling/gurgaon/:area', CeilingAreaRoute], ['/:service/:city', LocalServiceRoute], ['/:slug', SlugPage],
+].map(([path, Page]) => ({ path, Page }));
+
+export const preloadPage = (pathname) => {
+  const match = matchRoutes(PRELOAD_ROUTES, pathname);
+  const Page = match && match[0].route.Page;
+  return Page ? Page.preload().catch(() => {}) : Promise.resolve();
+};
 
 // Admin + estimate pages pull in Firebase, Quill editor etc. (~1 MB).
 // Load them only when someone opens those pages, so normal visitors get a much lighter site.
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
-const Login = lazy(() => import('./pages/Login'));
-const EstimatePage = lazy(() => import('./pages/Estimate'));
+// Each lazy page has its OWN Suspense: a Suspense around all routes breaks hydration of the
+// pre-rendered pages (their HTML has no Suspense markers), so the whole page was rebuilt (slow LCP).
+const lazyPage = (load) => {
+  const Page = lazy(load);
+  return (props) => (
+    <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+      <Page {...props} />
+    </Suspense>
+  );
+};
+const AdminDashboard = lazyPage(() => import('./pages/AdminDashboard'));
+const Login = lazyPage(() => import('./pages/Login'));
+const EstimatePage = lazyPage(() => import('./pages/Estimate'));
 
 const { Content } = Layout;
 
@@ -178,46 +186,6 @@ function App() {
     }
   };
 
-  const HomePage = () => (
-    <>
-      <Hero onOpenForm={handleOpen} />
-      {/* everything below the hero: calmer, smaller text on phones (index.css -> .home-blend) */}
-      <div className="home-blend">
-      <PromiseStrip />
-      <CustomSections page="home" at="after-hero" />
-
-      <BrandStory onOpenForm={handleOpen} />
-      <CustomSections page="home" at="after-brand-story" />
-
-      <GallerySection />
-      <CustomSections page="home" at="after-gallery" />
-      <BeforeAfter />
-      <CustomSections page="home" at="after-before-after" />
-      <WorkInProgress />
-      <FactorySection />
-      <CustomSections page="home" at="after-work-in-progress" />
-      <RoomExplorer onOpenForm={handleOpen} />
-      <CustomSections page="home" at="after-room-explorer" />
-      <VastuBanner />
-      <StyleQuiz onOpenForm={handleOpen} />
-      <CustomSections page="home" at="after-style-quiz" />
-      <MarketOfferings onOpenForm={handleOpen} />
-
-      <BlendSection onOpenForm={handleOpen} />
-      {/* <ProcessSection /> */}
-      {/* <PageBanner /> */}
-      <ClientStories onOpenForm={handleOpen} />
-      <CustomSections page="home" at="after-client-stories" />
-      <GoogleReviews onOpenForm={handleOpen} />
-      <CustomSections page="home" at="after-google-reviews" />
-      <SolutionsGrid onOpenForm={handleOpen} />
-      <CustomSections page="home" at="before-faq" />
-      <FaqSection />
-      <CustomSections page="home" at="end" />
-      </div>
-    </>
-  );
-
   return (
     <Router>
 
@@ -230,7 +198,6 @@ function App() {
         onFinish={onFinish}
       >
 
-        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
         <Routes>
 
           <Route
@@ -250,7 +217,7 @@ function App() {
 
           <Route
             path="/"
-            element={<HomePage />}
+            element={<HomePage onOpenForm={handleOpen} />}
           />
 
           <Route
@@ -336,29 +303,15 @@ function App() {
           {/* Local SEO: /interior-designers, /false-ceiling/noida, /interior-designers/ghaziabad/indirapuram ... */}
           <Route path="/interior-designers" element={<AreasPage />} />
           <Route path="/interior-designers/:city/:locality" element={<LocalityPage onOpenForm={handleOpen} />} />
-          {localServices.map((s) => (
-            <Route
-              key={s.slug}
-              path={`/${s.slug}/:city`}
-              element={<LocalServicePage serviceSlug={s.slug} onOpenForm={handleOpen} />}
-            />
-          ))}
-
-          {/* False ceiling landing pages: /gypsum-false-ceiling, /pop-false-ceiling ... (data/ceilingPages.js) */}
           <Route path="/false-ceiling/gurgaon/:area" element={<CeilingAreaRoute onOpenForm={handleOpen} />} />
-          {ceilingPages.map((p) => (
-            <Route key={p.slug} path={`/${p.slug}`} element={<CeilingLandingPage page={p} onOpenForm={handleOpen} />} />
-          ))}
-
-          {/* Home interior landing pages: /2bhk-interior-design-gurgaon, /tv-unit-design ... (data/interiorPages.js) */}
-          {interiorPages.map((p) => (
-            <Route key={p.slug} path={`/${p.slug}`} element={<InteriorLandingPage page={p} onOpenForm={handleOpen} />} />
-          ))}
+          {/* /false-ceiling/noida, /modular-kitchen/gurgaon ... (unknown service or city: 404) */}
+          <Route path="/:service/:city" element={<LocalServiceRoute onOpenForm={handleOpen} />} />
+          {/* /gypsum-false-ceiling, /3bhk-interior-design-gurgaon ... (data/ceilingPages.js, data/interiorPages.js; unknown: 404) */}
+          <Route path="/:slug" element={<SlugPage onOpenForm={handleOpen} />} />
 
           {/* Any unknown URL: 404 page (noindex) - always keep this LAST */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
-        </Suspense>
 
       </LayoutContent>
 

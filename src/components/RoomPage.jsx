@@ -103,8 +103,10 @@ const Lightbox = ({ items, index, onClose, onMove, onQuote }) => {
 */
 const RoomPage = ({ page, onOpenForm }) => {
   const { banner, gallery, elements, sizes, steps, faqs, faqTitle, cta, seo, service, breadcrumb, api, category, altSuffix } = page;
-  const [designs, setDesigns] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Our own photos are known right away: show them in the first render, so it matches the
+  // pre-rendered HTML (no loading skeleton, no rebuild of the page).
+  const [designs, setDesigns] = useState(() => (page.showAdminDesigns ? [] : roomGallery(category)));
+  const [loading, setLoading] = useState(!!page.showAdminDesigns);
   const [filter, setFilter] = useState('all');
   const [shown, setShown] = useState(PAGE);
   const [viewer, setViewer] = useState(-1);
