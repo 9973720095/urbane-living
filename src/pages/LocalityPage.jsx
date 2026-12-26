@@ -14,6 +14,7 @@ import { brand, contact, siteUrl } from '../data/siteData';
 import { slot } from '../data/media';
 import { findCeilingArea } from '../data/ceilingAreas';
 import { gurgaonLocalityExtra } from '../data/gurgaonLocalities';
+import { ncrLocalityExtra } from '../data/ncrLocalities';
 import { localServices, localProcess, localityPage, findLocalCity, findLocality, findLocalService, slugify } from '../data/localSeo';
 
 // hero background of every locality page (different from the service cards below it)
@@ -54,7 +55,7 @@ const buildFaqs = (loc, city) => [
 export default function LocalityPage({ onOpenForm }) {
   const { city: citySlug, locality: locSlug } = useParams();
   const city = findLocalCity(citySlug);
-  const loc = findLocality(city, locSlug, city?.slug === 'gurgaon' ? gurgaonLocalityExtra[locSlug] : null);
+  const loc = findLocality(city, locSlug, city?.slug === 'gurgaon' ? gurgaonLocalityExtra[locSlug] : ncrLocalityExtra[city?.slug]?.[locSlug]);
   const [open, setOpen] = useState(0);
 
   const path = city && loc ? `/interior-designers/${city.slug}/${loc.slug}` : '/404';
